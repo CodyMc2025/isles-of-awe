@@ -1,4 +1,34 @@
 'use strict';
+// The display clock controls rendering only. The simulation still advances on a prayer.
+function frameBudget(){
+  const period=1000/60;
+  let due=0,last=null,frames=0,elapsed=0,light=false;
+  function pause(){
+    due=frames=elapsed=0;
+    last=null;
+  }
+  function tick(ms){
+    if(ms+.75<due)return false;
+    due=(ms>due+period?ms:due)+period;
+    const gap=last===null?0:ms-last;
+    last=ms;
+    if(gap>0&&gap<500){
+      elapsed+=gap;
+      frames++;
+      // Drop detail after a sustained slowdown. Wait longer before restoring it.
+      if(frames>=(light?240:48)){
+        const average=elapsed/frames;
+        if(average>20.5)light=true;
+        else if(average<17.2)light=false;
+        frames=elapsed=0;
+      }
+    }
+    return true;
+  }
+  return {tick,pause,get light(){return light;}};
+}
+if(typeof module!=='undefined')module.exports={frameBudget};
+
 function makeSea(canvas) {
   const T = THREE, turn = Math.PI * 2, pitch = .68, sn = Math.sin(pitch), cs = Math.cos(pitch);
   const scene = new T.Scene();
@@ -24,6 +54,7 @@ function makeSea(canvas) {
   const clay = new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
   const paint = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const cube = new T.BoxGeometry(), rock = new T.DodecahedronGeometry(.5), gem = new T.OctahedronGeometry(.5);
+  const leavesShape = new T.IcosahedronGeometry(.5);
   const shapes = new Map();
   const xyz = (x,y,z)=>new T.Vector3(x,y,z);
   // Bake local geometry into a shared mesh per island. Mobile pieces have their own pivots.
@@ -155,8 +186,8 @@ function makeSea(canvas) {
       foliage.tube(bark,x,.58+h*.33,z,.109,h*.688,.068,6);
       const palettes=i?[0x2795b0,0x62d3d6,0x96f7e7]:[0xd84978,0xff8199,0xffc1bc];
       canopy.add(gem,bark,x,y+h*.21,z,.185,h*.63,.16);
-      canopy.add(gem,palettes[1],x,y+h*.65,z,h*.9,h*.94,h*.89);
-      canopy.add(gem,palettes[2],x-.14,y+h*.885,z,h*.64,h*.56,h*.71);
+      canopy.add(leavesShape,palettes[0],x,y+h*.62,z,h*.88,h*.77,h*.84);
+      canopy.add(leavesShape,palettes[1],x-.13,y+h*.83,z,h*.715,h*.57,h*.69);
       for(let k=0;k<3;k++){
         const size=(.78-k*.095)*h;
         foliage.stone(palettes[k],x+.204*Math.sin(4*k),.58+h*(.537+.142*k),z,size,size*.738,size*.88);
@@ -194,11 +225,18 @@ function makeSea(canvas) {
     const falls=new Batch();
     const spring=-side*7.45;
     const stream=[[spring,-3.44,1.03],[spring,-1.92,.91],[-side*7.97,-.87,1.42],
-      [-side*7.41,.39,1.02],[-side*7.85,2.15,1.46],[-side*8.62,4.81,1.23]];
-    for(let j=1;j<stream.length;j++){
+      [-side*7.41,.39,1.02],[-side*7.75,1.91,1.17]];
+    // Follow the sand terraces down to sea level to avoid disappearing under the bank.
+    const mouth=[[.84,.55],[.87,.33],[.92,.268],[1.01,.041],[1.05,.011]];
+    for(let j=1;j<stream.length+mouth.length;j++){
       const segment=(n,k)=>{
-        const [x,z,w]=stream[n];
-        return [x+k*w*.5,n===stream.length-1?.03:.608,z];
+        if(n<stream.length){
+          const [x,z,w]=stream[n];
+          return [x+side*k*w*.5,.608,z];
+        }
+        const [scale,level]=mouth[n-stream.length];
+        const z=4.18+k*.653;
+        return [coast.edge(0,z,-side)*scale,level,z*scale];
       };
       for(const [lo,hi,color] of [[-1,-.74,0xacf5ec],[-.74,.76,0x32c8cb],[.76,1,0x92f4f6]]){
         const a=segment(j-1,lo),b=segment(j-1,hi),c=segment(j,hi),d=segment(j,lo);
@@ -214,13 +252,13 @@ function makeSea(canvas) {
       for(const j of [-1,0,1])land.box(bark,-side*7.53+j*.778,.861,.31+u*.252,.075,.426,.075);
     }
     for(let k=0;k<19;k++){
-      const z=-1.93+k*.32;
+      const z=-1.93+k*.291;
       const u=k%2?-1:1, x=-side*(7.71+.311*Math.sin(z*2.3)+u*.72);
       const size=.26+Math.sin(k*3.842)**2*.32;
       if(Math.abs(z-.31)>.36)land.add(gem,stone[k%3],x,z>2.2?.46:.624,z,size,.63*size,size,k);
     }
     for(let k=0;k<15;k++){
-      const z=3.49+k*.089;
+      const z=3.61+k*.081;
       const u=coast.edge(0,z,-side)+side*(.211*Math.sin(k*1.92)-.08);
       land.add(gem,k%4?0xacf9f9:0x72b6bf,u,.085,z,.42,.221,.254,k);
     }
@@ -701,6 +739,8 @@ function makeSea(canvas) {
   gull.tri([0,0,0],[-.295,.162,0],[-.099,0,.11],0xfff9d6);
   gull.tri([0,0,0],[.295,.162,0],[.099,0,.11],0xffffff);
   const birds=Array.from({length:6},()=>gull.mesh(scene,paint,false));
+  const budget=frameBudget();
+  let reduced=false;
   let width, height, zoomed=false, t=0, last=0, state, flight=null, framing;
   function layout(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -711,13 +751,14 @@ function makeSea(canvas) {
     width=w/scale;height=h/scale;
     Object.assign(camera,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});
     camera.updateProjectionMatrix();
-    const ratio=Math.min(1.65,devicePixelRatio);
+    const small=Math.min(w,h)<600;
+    const ratio=Math.min(reduced?1:small?1.36:1.65,devicePixelRatio);
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w,h,false);
     lands.forEach(({group,detail},i)=>{
       const r=rects[i];
       group.visible=!!r.width;
-      detail(zoomed||scale>=19);
+      detail(!reduced&&(zoomed||scale>=19));
       group.position.set((r.left+r.width/2-w/2)/scale,0,((r.top+r.height/2-h/2)/scale-.13)/sn);
     });
     const newFrame=rects.map(r=>[r.left,r.top,r.width,r.height].join(',')).join('/');
@@ -730,12 +771,22 @@ function makeSea(canvas) {
   }
   function draw(ms){
     requestAnimationFrame(draw);
-    if(document.hidden||document.querySelector('dialog[open]')||ms-last<23)return;
+    if(document.hidden||document.getElementById('journal').open){
+      budget.pause();
+      last=ms;
+      return;
+    }
+    if(!budget.tick(ms))return;
+    if(reduced!==budget.light){
+      reduced=budget.light;
+      renderer.shadowMap.needsUpdate=true;
+      layout();
+    }
     t+=Math.min(.085,(ms-last)/1000);last=ms;
     lands.forEach((l,i)=>{
       if(l.group.visible)l.animate(t,state.villages[i],state.phase,state.events.at(-1),state.year);
     });
-    tides(t,width,height,lands,sn);
+    tides(t,width,height,lands,sn,reduced);
     surface.position.x=Math.sin(t*.717)*.239;
     surface.material.opacity=.43+.12*Math.cos(t*1.27);
     const [a,b]=lands.map(l=>l.group.position);
@@ -743,6 +794,7 @@ function makeSea(canvas) {
     boat.position.lerpVectors(a,b,.5);
     boat.position.x+=vertical?8.72:Math.sin(t*.48)*.767;
     boat.position.z+=vertical?0:-.19+Math.cos(t*.653)*3.956;
+    if(flight&&t-flight.start>3.17)flight=null;
     if(flight&&!zoomed){
       const q=Math.min(1,(t-flight.start)/3.17);
       const travel=flight.i?q:1-q;
@@ -754,7 +806,6 @@ function makeSea(canvas) {
         boat.position.z=a.z+2.94;
         boat.position.x=T.MathUtils.lerp(a.x+left.boatX,b.x+right.boatX,travel);
       }
-      if(q===1)flight=null;
     }
     boat.scale.set(1,.89,.536);
     boat.rotation.y=Math.cos(t*.3)*.431;

@@ -3,7 +3,7 @@
 function createTides(T,scene){
   const uniforms={
     frame:{value:new T.Vector2()}, a:{value:new T.Vector2()}, b:{value:new T.Vector2()},
-    clock:{value:0},
+    clock:{value:0}, light:{value:false},
   };
   const mat=new T.ShaderMaterial({
     uniforms, depthWrite:false, depthTest:false,
@@ -17,6 +17,7 @@ function createTides(T,scene){
     fragmentShader:`
       uniform vec2 frame,a,b;
       uniform float clock;
+      uniform bool light;
       varying vec2 pos;
       float hash(vec2 p){
         vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -38,7 +39,7 @@ function createTides(T,scene){
         float sky=smoothstep(.05,.52,abs(pos.y/frame.y));
         vec2 lines=p*vec2(.92,2.84)+swell;
         float ripples=noise(lines+vec2(t,-t*.48));
-        float crossWave=noise(lines*1.49+vec2(-t*.81,t*.63));
+        float crossWave=light ? swell : noise(lines*1.49+vec2(-t*.81,t*.63));
         float caustic=abs(ripples+crossWave-1.);
         vec3 water=mix(vec3(.06,.325,.528),vec3(.07,.55,.677),swell*.83+pos.y/frame.y*.4);
         water=mix(water,vec3(.132,.76,.768),shore);
@@ -53,7 +54,8 @@ function createTides(T,scene){
   ocean.frustumCulled=false;
   ocean.renderOrder=-10;
   scene.add(ocean);
-  return (t,w,h,lands,sn)=>{
+  return (t,w,h,lands,sn,light)=>{
+    uniforms.light.value=light;
     uniforms.clock.value=t;
     uniforms.frame.value.set(w,h);
     [uniforms.a,uniforms.b].forEach(({value},i)=>{

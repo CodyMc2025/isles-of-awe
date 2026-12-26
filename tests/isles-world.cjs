@@ -29,3 +29,26 @@ assert.ok(gap>(22.42-2*8.79)*1.35);
 assert.ok(overview.width+b.boatX>a.boatX);
 assert.ok(overview.height/Math.sin(.68)+b.boatZ>a.boatZ);
 console.log('Wider channel, clear bridge and migration routes in both orientations.');
+
+const {frameBudget}=require('../src/isles/world.js');
+for(const hz of [60,90,120,144]){
+  const clock=frameBudget();
+  let draws=0;
+  for(let f=0;f<hz*5;f++)if(clock.tick(f*1000/hz))draws++;
+  assert.ok(Math.abs(draws-300)<=1,hz+' Hz, '+draws+' draws over five seconds');
+  assert.equal(clock.light,false);
+}
+const clock=frameBudget();
+let time=0;
+clock.tick(time);
+for(let f=0;f<47;f++)clock.tick(time+=28);
+assert.equal(clock.light,false);
+clock.tick(time+=28);
+assert.equal(clock.light,true);
+clock.pause();
+clock.tick(time+=10000);
+for(let f=0;f<239;f++)clock.tick(time+=1000/60);
+assert.equal(clock.light,true);
+clock.tick(time+=1000/60);
+assert.equal(clock.light,false);
+console.log('60 Hz pacing, sustained slowdown, pause and gradual detail recovery passed.');
