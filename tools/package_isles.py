@@ -23,7 +23,7 @@ def build():
                         (ROOT / record['notice_path']).read_text()])
         return data
 
-    page = (ROOT / 'index.html').read_text()
+    page = (ROOT / 'classic.html').read_text()
     # The standalone file has no companion guide or preview.
     start = page.index('<noscript>')
     end = page.index('</noscript>') + len('</noscript>')

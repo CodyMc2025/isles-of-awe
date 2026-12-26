@@ -1,6 +1,6 @@
 # Isles of Awe
 
-[Play locally](../index.html) · [Future ideas](ISLES-IDEAS.md)
+[Play locally](../classic.html) · [Future ideas](ISLES-IDEAS.md)
 
 Honeybank and Pinewatch share a sky. You get one divine act each year. Choose a power and tap a continent in either order. You can change your mind by tapping a selected power again. Choose **Next year** after reading the reactions. Tap the event beside it for everything that happened.
 

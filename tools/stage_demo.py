@@ -27,6 +27,7 @@ for name in ['assets/vendor/three.min.js', 'assets/fonts/barlow-latin-700-normal
 for name in ('powers', 'saga', 'story', 'worship', 'geography', 'creatures', 'sacred', 'world', 'tides', 'game'):
     publish('src/isles/' + name + '.js')
 
-for name in ('src/isles/sky.css', 'index.html', 'guide.html', 'preview.png'):
+for name in ('src/isles/sky.css', 'classic.html', 'guide.html', 'preview.png'):
     publish(name)
+copyfile(root / 'classic.html', target / 'index.html')
 print('Staged', sum(p.is_file() for p in target.rglob('*')), 'public files')

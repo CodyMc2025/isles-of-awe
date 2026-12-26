@@ -1,6 +1,6 @@
 # Isles of Awe · What the tribes remember
 
-[Play the local prototype](../index.html) · [Controls and example reign](ISLES-PLAY.md)
+[Play the local prototype](../classic.html) · [Controls and example reign](ISLES-PLAY.md)
 
 The current game gives you one act a year. You can continue after each twelve-year chronicle. Honeybank and Pinewatch form a custom around the first miracle or curse from the Miracles or Wrath groups that they receive. Love and fear change their shrines. Both miracles and curses can build faith. Tribes spend surplus food to develop their settlements.
 

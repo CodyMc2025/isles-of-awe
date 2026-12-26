@@ -33,7 +33,7 @@ class Links(HTMLParser):
                 add(self.page, value)
 
 
-for name in ('index.html', 'guide.html'):
+for name in ('index.html', 'classic.html', 'guide.html', 'hand/index.html'):
     files.add(name)
     parser = Links()
     parser.page = root / name

@@ -1,6 +1,26 @@
-# Isles of Awe
+# The Hand
 
-**[Play in your browser](https://codymc2025.github.io/isles-of-awe/)** · [Public field guide](https://codymc2025.github.io/isles-of-awe/guide.html) · [Full-size screenshot](https://codymc2025.github.io/isles-of-awe/preview.png)
+You are a god with a hand, not a menu. Reach into a living 3D island and grab, carry or throw anything on it: trees, boulders, huts, sheep and very surprised villagers.
+
+**[Play now](https://codymc2025.github.io/isles-of-awe/)** · or download the repository and open [hand/index.html](hand/index.html). It runs offline.
+
+| Do this | To |
+| --- | --- |
+| Hold left mouse on something | Grab it. Flick and let go to throw |
+| Let go while still | Set it down gently |
+| Drag empty ground | Pull yourself across the land |
+| Right drag, wheel, WASD | Look around, zoom, fly |
+| Double-click the ground | Fly down to that spot |
+
+On a touch screen, use one finger to grab and two to zoom, turn and tilt.
+
+This is an early prototype. The code is in [`hand/`](hand).
+
+---
+
+# Isles of Awe, the original card game
+
+**[Play in your browser](https://codymc2025.github.io/isles-of-awe/classic.html)** · [Public field guide](https://codymc2025.github.io/isles-of-awe/guide.html) · [Full-size screenshot](https://codymc2025.github.io/isles-of-awe/preview.png)
 
 **Two continents. One miracle a year.** Honeybank's wheat is dying. In Pinewatch, a wolf circles the sheep and three villagers have a fever. You can save the wheat, heal the sick or answer the wolf with lightning. The people across the water will remember what you chose.
 
@@ -13,7 +33,7 @@ Isles of Awe is a playable, original 3D god game with anime illustrations and a 
 ## Play offline
 
 1. Choose **Code → Download ZIP** and extract the whole folder.
-2. Open [index.html](index.html) in a WebGL browser. Keep the assets and source folders together.
+2. Open [classic.html](classic.html) in a WebGL browser. Keep the assets and source folders together.
 3. Select **Rain** and tap Honeybank. Choose **Next year**, then cast **Heal** on Pinewatch. Tap the year to see what both tribes are building.
 
 Everything runs locally. The browser saves your choices on this device when storage is available. No server, account or installation is needed to play an extracted copy.
@@ -49,7 +69,7 @@ The current game already lets you shape how each shore worships. A church heals 
 
 ## Build and test
 
-GitHub Pages serves the root of `main` with `.nojekyll`. Open `index.html` to play, or `guide.html` to read the field guide. Keep local file paths relative so the game also works under `/isles-of-awe/`.
+GitHub Pages serves the root of `main` with `.nojekyll`. `index.html` opens The Hand. Open `classic.html` for the card game, or `guide.html` to read the field guide. Keep local file paths relative so the game also works under `/isles-of-awe/`.
 
 The [power catalog](src/isles/powers.js) supplies the 20 cards, the in-game book and the simulation. Each costs one annual prayer. Press **H** and expand a group to see its targets and combinations. A power’s ID is part of saved games, and its position within the group sets its number key.
 

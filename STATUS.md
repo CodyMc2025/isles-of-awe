@@ -1,14 +1,14 @@
 # Isles of Awe
 
-[Play from the source](index.html) · [Guide](docs/ISLES-PLAY.md) · [Story](docs/ISLES-STORY.md) · [Roadmap](docs/ISLES-ROADMAP.md) · [Milestone](https://github.com/CodyMc2025/isles-of-awe/milestone/1)
+[Play from the source](classic.html) · [Guide](docs/ISLES-PLAY.md) · [Story](docs/ISLES-STORY.md) · [Roadmap](docs/ISLES-ROADMAP.md) · [Milestone](https://github.com/CodyMc2025/isles-of-awe/milestone/1)
 
 This is a self-contained, playable prototype. The first code revision is `44db352`. Gameplay and rendering live in `src/isles`, browser and simulation checks in `tests`, story proposals and visual targets in `docs`. Generate a portable game with `python3 tools/package_isles.py`. Only four assets are imported. Their hashes, sources and notices are in [credits](assets/credits.csv).
 
 ## GitHub Pages
 
-[Play online](https://codymc2025.github.io/isles-of-awe/) · [Field guide](https://codymc2025.github.io/isles-of-awe/guide.html) · [Screenshot](https://codymc2025.github.io/isles-of-awe/preview.png)
+[Play online](https://codymc2025.github.io/isles-of-awe/classic.html) · [Field guide](https://codymc2025.github.io/isles-of-awe/guide.html) · [Screenshot](https://codymc2025.github.io/isles-of-awe/preview.png)
 
-The public repository serves `index.html`, `guide.html` and `preview.png` from the root of `main`. The scripts and CSS stay in `src/isles`. The CSS resolves the original images and font relative to its own directory. Check paths with `python3 tests/isles-pages.py`. Pass the Pages URL as the first argument to compare the deployed files with the local checkout.
+The public repository serves `index.html` (opens The Hand), `classic.html` (this card game), `guide.html` and `preview.png` from the root of `main`. The scripts and CSS stay in `src/isles`. The CSS resolves the original images and font relative to its own directory. Check paths with `python3 tests/isles-pages.py`. Pass the Pages URL as the first argument to compare the deployed files with the local checkout.
 
 The [earlier Sites demo](https://isles-of-awe.newwayalberta.chatgpt.site) remains on hosting revision `aeef176` with gameplay from `44db352`. The two websites have separate browser storage. Publishing to GitHub Pages leaves the Sites demo unchanged.
 

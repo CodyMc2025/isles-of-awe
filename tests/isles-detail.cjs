@@ -33,7 +33,7 @@ const path=require('node:path');
       }
       requestAnimationFrame(sample);
     });
-    const entry=pathToFileURL(process.argv[2]||path.resolve(__dirname,'../index.html'));
+    const entry=pathToFileURL(process.argv[2]||path.resolve(__dirname,'../classic.html'));
     await page.goto(entry.href);
     await page.waitForSelector('body.ready',{state:'attached'});
     async function steadyFrame(){
