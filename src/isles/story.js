@@ -3,19 +3,8 @@
 const Isles = (() => {
   const saga = typeof module!=='undefined' ? require('./saga.js') : Saga;
   const worship = typeof module!=='undefined' ? require('./worship.js') : Worship;
-  const powers = [
-    ['rain','Rain','Quench fires and add 3 crops for two harvests.'],
-    ['heal','Heal','Cure everyone and ward off illness for two more years.'],
-    ['followers','Followers','Summon two pilgrims and convert up to four locals.'],
-    ['bloom','Bloom','Multiply fish, food or healing herbs.'],
-    ['sanctify','Sanctify','Convert two and speed up building. At a temple, hold a feast.'],
-    ['smite','Smite','Drive off beasts or terrify the faithful.'],
-    ['flame','Flame','Bring warmth or burn a roof.'],
-    ['hex','Hex','Turn livestock into frogs. Slugs beware.'],
-    ['plague','Plague','Spread fever to six villagers and weaken the harvest.'],
-    ['cult','Cult','Summon two cultists, convert four locals and spread fear.'],
-  ].map(([id,name,hint],art)=>({id,name,hint,art:id==='cult'?null:art,divine:true,school:art<5?0:1}))
-    .concat(saga.powers.map((p,n)=>({...p,school:n<5?2:3})));
+  const book = typeof module!=='undefined' ? require('./powers.js') : PowerBook;
+  const {powers} = book;
   // A supplicant, a request, a response and an answering miracle.
   const prayers = [
     ['Nell', 'Our wheat is turning to dust.', 'The wheat is saved! My washing isn’t.', 'rain'],

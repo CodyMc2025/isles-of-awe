@@ -61,6 +61,11 @@
     el.onclick=()=>{target=target===i?null:i;choose();};
     return el;
   });
+  for(const name of PowerBook.groups){
+    const tab=document.createElement('button');
+    tab.textContent=name;
+    $('schools').appendChild(tab);
+  }
   const schools=[...$('schools').children], pages=[...$('pages').children];
   const decks=schools.map((_,n)=>Isles.powers.filter(p=>p.school===n));
   const buttons=Isles.powers.map((p,i)=>{
@@ -221,7 +226,16 @@
           '<div>'+e.tales.join(' ')+'</div></div>';
       }).join('')||'Your first act will be recorded here.';
     }else{
+      const cards=decks.map((deck,index)=>
+        '<details><summary>'+PowerBook.groups[index]+' · '+'QWER'[index]+'</summary>'+
+        deck.map((p,n)=>{
+          const partners=p.combinesWith.map(id=>PowerBook.byId[id].name).join(', ');
+          return '<div class="power-info" data-spell="'+p.id+'"><b>'+(n+1)+' · '+p.name+'</b> · '+p.target+
+            '<p>'+p.hint+'</p><p>'+p.unlocks+'</p><span>Pairs with '+partners+'</span></div>';
+        }).join('')+'</details>').join('');
       body='<p><b>One divine act each year.</b> Choose a power and a continent in either order. Tap a choice twice to cancel. Tap the year to inspect the world.</p>'+
+        '<h3>Power reference</h3>'+cards+
+        '<h3>Life on the shores</h3>'+
         '<p><b>Miracles.</b> Rain adds three crops for two harvests. Red crosses mark the sick. Heal cures everyone and protects the next two years. Bloom also answers a plea for medicine. Each four sick villagers cost one food per harvest.</p>'+
         '<p><b>Followers.</b> Call two pilgrims and convert up to four locals. Answering a prayer converts up to two. A prophet converts one per year. Followers work on both shores every year. Sanctify converts two and grants five extra work, or a feast at a temple.</p>'+
         Worship.sites.map(site=>'<div><b>'+site.name+'</b> · '+site.followers+' followers · '+site.work+' work. '+site.gift+'</div>').join('')+

@@ -55,6 +55,14 @@ async function check(browser, width, height, touch) {
   await hit('#audio');
   await hit('#guide');
   assert.match(await p.innerText('#story'),/One divine act/);
+  const cards=require('../src/isles/powers.js').powers;
+  const entries=await p.locator('#story [data-spell]').allTextContents();
+  assert.equal(entries.length,cards.length);
+  cards.forEach((card,i)=>{
+    for(const field of ['name','hint','unlocks','target'])assert.ok(entries[i].includes(card[field]),card.id+' '+field);
+  });
+  await p.locator('#story summary').first().click();
+  assert.match(await p.innerText('#story'),/Sanctify/);
   await hit('#close');
   await hit('#zoom');
   assert.equal(await p.locator('.isle:visible').count(),1);

@@ -1,19 +1,7 @@
 // Political, supernatural and personal consequences of one divine intervention.
 'use strict';
 const Saga = (() => {
-  const powers = [
-    ['vampire','Vampires','Found a night court. It recruits on blood moons and guards the coast.',3],
-    ['zombie','Zombies','Raise a spreading horde. Flame, a dragon or a hero can stop it.',4],
-    ['orc','Orcs','Welcome an orc clan. Smiths strengthen armies and help build bridges.',5],
-    ['dragon','Dragon','Summon a dragon. A living hero bonds with it. A wild one steals food.',6],
-    ['kraken','Kraken','Block ships and devour fish on both shores. Smite breaks the blockade.',7],
-    ['hero','Bless hero','Awaken or train a champion. Heroes fight monsters and raid ruins.',0],
-    ['prophet','Prophet','Bless a prophet. Two prophets can broker a union.',2],
-    ['rebirth','Rebirth','Return a fallen champion in a new body with their memories and relic.',8],
-    ['war','War','Send this army across the sea. The stronger side raids the other.'],
-    ['union','Unite','End hostilities. Trade by ship and build a bridge between villages.'],
-  ].map(([id,name,hint,art])=>({id,name,hint,art}));
-
+  const book = typeof module!=='undefined' ? require('./powers.js') : PowerBook;
   function begin() {
     return {pact:'neutral', aggressor:0, fleet:false, bridge:false, kraken:0, roused:false,
       battles:0, crossings:0};
@@ -25,8 +13,9 @@ const Saga = (() => {
     };
   }
   function blocked(v,power) {
-    if(power==='rebirth' && !v.hero?.fallen)return 'Choose a land with a fallen hero.';
-    if(power==='hero' && v.hero?.fallen)return 'Use Rebirth to bring '+v.hero.name+' back.';
+    const requirement=book.byId[power]?.requires;
+    if(requirement==='fallenHero' && !v.hero?.fallen)return 'Choose a land with a fallen hero.';
+    if(requirement==='noFallenHero' && v.hero?.fallen)return 'Use Rebirth to bring '+v.hero.name+' back.';
     return '';
   }
   function route(s) {
@@ -230,6 +219,6 @@ const Saga = (() => {
       tales.push(a.name+' won the battle and took '+loot+' food from '+b.name+'.');
     }
   }
-  return {powers,begin,tribe,rescue,act,resolve,crossing,route,open,strength,alive,blocked,quest};
+  return {begin,tribe,rescue,act,resolve,crossing,route,open,strength,alive,blocked,quest};
 })();
 if(typeof module!=='undefined')module.exports=Saga;

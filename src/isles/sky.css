@@ -270,3 +270,11 @@ footer{display:flex;flex-direction:column;gap:10px;padding:14px 0 16px}
 .isle.dark .worship{color:#ffa6ab}
 .isle.dark .badge .portrait{border-color:#ff8a8f}
 .isle.dark.selected .crest{box-shadow:0 0 0 2px #ffb6b2,0 0 19px #fd4a7970}
+
+#story details{border-bottom:1px solid #a5dcd230}
+#story summary{padding:.78rem 0;cursor:pointer;color:var(--sun)}
+#story summary:hover,#story details[open] summary{color:white}
+#story summary:focus-visible{outline:2px solid #ffdb92;outline-offset:2px}
+#story .power-info{padding:.8rem 0;border-top:1px solid #a5dcd230}
+#story .power-info p{margin:.2rem 0}
+#story .power-info span{color:#95e3dc;font-size:.93rem}
