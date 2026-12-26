@@ -1,6 +1,7 @@
 // A congregation keeps working even when the player is looking at the other shore.
 'use strict';
 const Worship = (() => {
+  const book = typeof module!=='undefined' ? require('./powers.js') : PowerBook;
   const sites = [
     {name:'Altar', followers:2, work:1, gift:'Adds 1 faith each year.'},
     {name:'Church', followers:6, work:4, gift:'Heals one sick villager each year.'},
@@ -18,62 +19,48 @@ const Worship = (() => {
   function newYear(v,year){
     if(v.prayer===2 && year>v.wardUntil)v.sick=Math.min(v.people,Math.max(3,v.sick));
   }
-  // The first pilgrims arrive from beyond the map. Other villagers convert locally.
-  function answer(v,year,power,saved,replies,i,tales){
-    const converts=(n)=>Math.min(n,v.people-v.followers);
-    if(saved)v.followers+=converts(2);
+  function answer(v,year,power,e,replies,i,tales){
+    const prior=v.sick;
+    if(e.health==='cureAll')v.sick=0;
+    else if(e.health)v.sick=Math.min(v.people,Math.max(0,v.sick-e.health));
+    // Arrivals are already counted in people. Cap converts to the remaining population.
+    const joined=Math.min(e.followers,Math.max(0,v.people-v.followers));
+    v.followers+=joined;
     switch(power){
       case 'rain':
-        v.rainUntil=year+1;
-        tales.push('Rain adds 3 crops per harvest through year '+v.rainUntil+'.');
+        v.rainUntil=year+e.harvests-1;
+        tales.push('Rain adds '+e.crops+' crops per harvest through year '+v.rainUntil+'.');
         break;
-      case 'heal': {
-        const cured=v.sick;
-        v.wardUntil=year+2;
-        v.sick=0;
-        if(cured&&!saved)v.followers+=converts(2);
-        replies[i]=cured?'The fever’s gone! Everyone is well.':'A green light guards our homes.';
+      case 'heal':
+        v.wardUntil=year+e.wardYears;
+        replies[i]=prior?'The fever’s gone! Everyone is well.':'A green light guards our homes.';
         replies[1-i]='Our healers saw a star turn green.';
-        tales.push((cured?cured+' healed. ':'')+'Protected from illness through year '+v.wardUntil+'.');
+        tales.push((prior?prior+' healed. ':'')+'Protected from illness through year '+v.wardUntil+'.');
         break;
-      }
       case 'cult':
+        replies[i]='We swear by the blood moon!';
+        replies[1-i]='Their bells rang at midnight.';
+        tales.push(joined+' cultists took the midnight oath.');
+        break;
       case 'followers': {
-        const local=converts(4);
-        v.people+=2;
-        v.followers+=local+2;
-        if(power==='cult'){
-          replies[i]='We swear by the blood moon!';
-          replies[1-i]='Their bells rang at midnight.';
-          tales.push((local+2)+' cultists took the midnight oath.');
-          break;
-        }
+        const local=joined-e.people;
         replies[i]='We’ll raise a sanctuary together!';
         replies[1-i]='Two pilgrims followed a golden star.';
         tales.push('Two pilgrims arrived.'+(local?' '+local+' locals joined them.':''));
         break;
       }
       case 'sanctify':
-        v.followers+=converts(2);
         replies[i]='Even the stones are singing!';
         replies[1-i]='We can hear bells across the water.';
-        if(v.site===sites.length){
-          v.food+=5;
-          v.faith+=3;
-          tales.push('Temple feast! +5 food and +3 faith.');
-        }else tales.push('Sacred light grants up to 5 extra building work.');
+        if(v.site===sites.length)tales.push('Temple feast! +'+e.food+' food and +'+e.extraFaith+' faith.');
+        else if(v.followers>=sites[v.site].followers)tales.push('Sacred light grants up to '+e.work+' extra building work.');
+        else tales.push('The builders still need '+(sites[v.site].followers-v.followers)+' more followers.');
         break;
-      case 'plague': {
-        const prior=v.sick;
-        if(v.wardUntil<year)v.sick=Math.min(v.people,v.sick+6);
+      case 'plague':
         replies[i]=v.sick?'The fever has reached our homes!':'The green light held back the curse!';
         replies[1-i]='We’ve shut the gates to the sick.';
         tales.push(v.sick>prior?(v.sick-prior)+' fell sick. Cast Heal to cure them.':
           v.sick?'Everyone is already ill.':'The healing ward stopped the plague.');
-        break;
-      }
-      case 'bloom':
-        if(v.prayer===2)v.sick=0;
         break;
     }
   }
@@ -90,13 +77,13 @@ const Worship = (() => {
       tales.push(v.name+'’s church healed a villager.');
     }
   }
-  function build(v,blessing,tales){
+  function build(v,extraWork,tales){
     v.sick=Math.min(v.people,v.sick);
-    v.followers=Math.min(v.people,v.followers+Number(v.prophet>0));
+    v.followers=Math.min(v.people,v.followers+(v.prophet?book.byId.prophet.ongoing.followers:0));
     const site=path(v)[v.site];
     if(!site||v.followers<site.followers)return;
     const workers=Math.min(v.followers,v.people-v.sick);
-    v.work+=(workers?1+Math.floor(workers/6):0)+(blessing?5:0);
+    v.work+=(workers?1+Math.floor(workers/6):0)+extraWork;
     if(v.work<site.work)return;
     v.site++;
     v.work=0;

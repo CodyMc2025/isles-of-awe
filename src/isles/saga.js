@@ -2,6 +2,7 @@
 'use strict';
 const Saga = (() => {
   const book = typeof module!=='undefined' ? require('./powers.js') : PowerBook;
+  const rules=book.byId;
   function begin() {
     return {pact:'neutral', aggressor:0, fleet:false, bridge:false, kraken:0, roused:false,
       battles:0, crossings:0};
@@ -23,8 +24,8 @@ const Saga = (() => {
     if(s.kraken)return 'Blockade';
     return s.fleet?'Sea route':'No fleet';
   }
-  const rescue=(s,v,power)=> (s.kraken&&power==='smite')?'The sea is safe! Our nets are full!':
-    (v.zombies&&power==='flame')?'The dead can rest again.':'';
+  const rescue=(s,v,card)=> (s.kraken&&card.rescue==='kraken')?'The sea is safe! Our nets are full!':
+    (v.zombies&&card.rescue==='zombies')?'The dead can rest again.':'';
   const open = s=>s.bridge || (s.fleet&&!s.kraken);
   const alive = v=>!!v.hero && !v.hero.fallen;
   const strength = v=>(v.site>=3&&v.fear>v.love?4:0)+Math.ceil(v.people/6)+v.orcs*2+v.vampires+
@@ -36,23 +37,20 @@ const Saga = (() => {
     if(v.dragon==='bonded')v.dragon='wild';
     tales.push(h.name+' fell '+msg+'. Rebirth is ready in '+v.name+'.');
   }
-  function act(s,i,power) {
-    const v=s.villages[i], other=s.villages[1-i];
-    const hostile=['vampire','zombie','kraken','war'].includes(power)||
-      (power==='dragon'&&!alive(v));
-    v.faith+=4;
-    if(hostile){v.fear+=2;other.fear++;other.faith++;}
-    else v.love+=2;
+  function act(s,i,power,e) {
+    const v=s.villages[i],other=s.villages[1-i];
+    if(e.kin)v.kin=e.kin;
+    if(e.pact)s.pact=e.pact;
     const replies=[];
     const say=(a,b)=>{replies[i]=a;replies[1-i]=b;};
     let line='';
     switch(power){
       case 'hero':
         if(!v.hero){
-          v.hero={name:v.heroName,life:1,body:v.kin,level:2,until:s.year+5,fallen:0,relic:'',kills:0};
+          v.hero={name:v.heroName,life:1,body:v.kin,level:e.levels,until:s.year+e.serviceYears,fallen:0,relic:'',kills:0};
           line=v.hero.name+' has taken up the star blade.';
         }else{
-          v.hero.level+=2;
+          v.hero.level+=e.levels;
           line=v.hero.name+' trained under a falling star and gained two levels.';
         }
         say('Our champion bears your mark!','A new star above their shrine.');
@@ -61,14 +59,14 @@ const Saga = (() => {
         const h=v.hero;
         const birth=v.kin!==h.body?v.kin:(i?'Moon elf':'Fox spirit');
         h.body=birth===h.body?'Human':birth;
-        h.fallen=0;h.life++;h.level+=2;h.until=s.year+5;
+        h.fallen=0;h.life+=e.life;h.level+=e.levels;h.until=s.year+e.serviceYears;
         const article=h.body==='Orc'?'an':'a';
         line=h.name+' returned as '+article+' '+h.body.toLowerCase()+'. Life '+h.life+'. '+(h.relic?h.relic+' remembers.':'The old memories remain.');
         say('Same soul. New face. Still late.','Even the grave obeys you!');
         break;
       }
       case 'prophet':
-        v.prophet++;
+        v.prophet+=e.prophet;
         line=v.prophetName+' hears your voice. The faithful gather.';
         say('We can hear you in our dreams!','Their prophet offers us peace.');
         if(s.villages.every(c=>c.prophet)) {
@@ -77,43 +75,42 @@ const Saga = (() => {
         }
         break;
       case 'orc':
-        v.orcs++;v.people+=3;v.kin='Orc';v.food+=2;
+        v.orcs+=e.orcs;
         line='Orc smiths joined '+v.name+'. Their forge can build a bridge early.';
         say('Our smiths can bend mountains.','The anvils keep us up all night.');
         break;
       case 'vampire':
-        v.vampires+=2;v.kin='Vampire';
+        v.vampires+=e.vampires;
         line='A vampire court rises in '+v.name+'. Every third year it converts a mortal.';
         say('We request a later sunrise.','Hang garlic over every door.');
         break;
       case 'zombie':
-        v.zombies+=4;
+        v.zombies+=e.zombies;
         line='Four dead rose from the earth. Fire can cleanse the graves.';
         say('Grandad is back. He looks hungry.','We’re locking the cemetery.');
         break;
       case 'dragon':
-        if(v.dragon==='bonded')v.hero.level+=2;
-        v.dragon=alive(v)?'bonded':'wild';
+        if(e.levels)v.hero.level+=e.levels;
+        v.dragon=e.dragon;
         line=alive(v)?v.hero.name+' commands the fire dragon!':'The dragon is wild. Bless a hero to tame it.';
         say('A mountain just grew wings!','The clouds are breathing fire.');
         break;
       case 'kraken':
-        s.kraken+=3;s.roused=true;
+        s.kraken+=e.kraken;s.roused=true;
         line='The kraken wakes. A bridge can keep the crossing open.';
         say('It ate our biggest net.','Something just grabbed the pier!');
         break;
       case 'war':
-        s.pact='war';s.aggressor=i;
+        s.aggressor=i;
         line=v.name+' declared war on '+other.name+'.';
         say('Raise our banners!','Sound the alarm!');
         break;
       case 'union':
-        s.pact='union';
         line='Both peoples swear to share food and build a crossing.';
         say('Two shores, one people!','We’ll bring bread to the feast!');
         break;
     }
-    return {line,replies,hostile};
+    return {line,replies};
   }
 
   function crossing(s, tales){
@@ -131,13 +128,13 @@ const Saga = (() => {
     ['Ember Vault','Sunfang'],['Sunken Archive','Tideglass'],['Thorn Maze','Briar Crown'],
   ];
   function quest(v) { return dungeons[v.clears%dungeons.length]; }
-  function resolve(s,i,power,tales){
+  function resolve(s,i,card,tales){
     const lands=s.villages;
     crossing(s,tales);
     if(s.year===4&&!s.roused){
       s.kraken=3;s.roused=true;tales.push('A kraken rose beneath the ships!');
     }
-    if(s.kraken&&power==='smite'){
+    if(s.kraken&&card.rescue==='kraken'){
       s.kraken=0;tales.push('Lightning drove the kraken into the depths.');
     }
     for(const [n,v] of lands.entries()){
@@ -163,13 +160,13 @@ const Saga = (() => {
         }
       }
       if(v.zombies){
-        if((n===i && power==='flame')||v.dragon==='bonded'){
+        if((n===i && card.rescue==='zombies')||v.dragon==='bonded'){
           v.zombies=0;tales.push('Fire purged the horde in '+v.name+'.');
         }else if(alive(v)){
           const count=Math.min(v.zombies,h.level+1);
           v.zombies-=count;h.kills+=count;h.level++;
           tales.push(h.name+' defeated '+count+' undead.');
-        }else if(!(n===i&&power==='zombie')){
+        }else if(!(n===i&&card.id==='zombie')){
           const bite=Math.min(2,Math.max(0,v.people-2));
           v.zombies+=bite;lose(v,bite);
           if(bite)tales.push(v.name+' lost '+bite+' villagers to the horde.');

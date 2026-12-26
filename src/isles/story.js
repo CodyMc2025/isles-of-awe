@@ -9,7 +9,7 @@ const Isles = (() => {
   const prayers = [
     ['Nell', 'Our wheat is turning to dust.', 'The wheat is saved! My washing isn’t.', 'rain'],
     ['Bram', 'A wolf is stalking our sheep!', 'The wolf fled! The sheep kneel to you.', 'smite'],
-    ['Ida', 'Our little ones need medicine.', 'Silverleaf! The fever is breaking.', 'bloom'],
+    ['Ida', 'Our little ones need medicine.', 'Silverleaf! The fever is breaking.', 'bloom', 'medicine'],
     ['Bo', 'Our hearth has gone cold.', 'Even the chimney is singing!', 'flame'],
     ['Pip', 'Help! The roof is on fire!', 'The roof stands! Slightly soggy beds.', 'rain'],
     ['Moss', 'We’re down to our last turnip.', 'A feast! All right, still turnips.', 'bloom'],
@@ -32,14 +32,14 @@ const Isles = (() => {
     return v.age===3 && v.fear>v.love ? 'Iron Citadel' : ages[v.age].name;
   }
   // The flock supplies milk. Once there is a mill or beacon, it boosts local production.
-  function harvest(v, island, year, answered, curse) {
-    const crops = 2 + (v.rainUntil>=year?3:0) + Number(v.age>=2 && island===0);
+  function harvest(v, island, year, effect, curse) {
+    const crops = 2 + (v.rainUntil>=year?book.byId.rain.effects.crops:0) + Number(v.age>=2 && island===0);
     const fish = 1 + Number(v.age>=2 && island===1) + Number(v.fear>v.love);
-    const milk = curse==='hex' ? 0 : 1;
+    const milk = 1+(effect?.milk??0);
     const need = v.people>=26 ? 4 : v.people>=14 ? 3 : 2;
     const temple = v.site>=3&&v.love>=v.fear ? 2 : 0;
     const shortage = !curse && [0,1,5,6,8,9,10,11].includes(v.prayer);
-    const bonus = temple - Math.floor(v.sick/4) + (answered ? 2 : shortage ? -1 : 0);
+    const bonus = temple - Math.floor(v.sick/4) + (effect?.harvestBonus ?? (shortage ? -1 : 0));
     v.harvest = {crops,fish,milk,need,bonus};
     v.food = Math.max(0,v.food+crops+fish+milk+bonus-need);
     const next = ages[v.age+1];
@@ -88,60 +88,58 @@ const Isles = (() => {
       })),
     };
   }
+  // Resolve all modifiers against the state before anyone moves or works.
+  function effectsFor(card,v,year,saved,condition) {
+    const e={...card.effects};
+    if(saved)Object.assign(e,card.answered);
+    if(condition==='medicine')Object.assign(e,card.medicine);
+    if(v.sick)Object.assign(e,card.whenSick);
+    if(v.wardUntil>=year)Object.assign(e,card.whenWarded);
+    if(v.site===worship.sites.length)Object.assign(e,card.atTemple);
+    if(saga.alive(v))Object.assign(e,card.withHero);
+    if(v.dragon==='bonded')Object.assign(e,card.withRider);
+    return e;
+  }
+
   function cast(s, i, power) {
-    if (s.phase !== 'choose' || !s.villages[i] || !powers.some(p => p.id === power)) return false;
-    const v = s.villages[i], other = s.villages[1-i];
+    if(s.phase!=='choose'||(i!==0&&i!==1)||!Object.hasOwn(book.byId,power))return false;
+    const card=book.byId[power];
+    const v=s.villages[i],other=s.villages[1-i];
+    if(card.cost!==1||saga.blocked(v,power))return false;
     const before = s.villages.map(({people, love, fear}) => ({people, love, fear}));
-    const [who, , thanks, need] = prayers[v.prayer];
-    if(saga.blocked(v,power))return false;
-    const divine = Object.hasOwn(rites,power);
-    const rescue=saga.rescue(s,v,power);
-    const saved = power === need || (v.prayer===2&&power==='heal') || Boolean(rescue);
-    const founded = divine && !v.rite;
-    const repeated = !founded && power === v.rite?.power;
+    const [who, , thanks, need, condition] = prayers[v.prayer];
+    const rescue=saga.rescue(s,v,card);
+    const saved=power===need || !!card.alsoAnswers?.includes(condition) || !!rescue;
+    const e=effectsFor(card,v,s.year,saved,condition);
+    const founded=card.divine&&!v.rite;
+    const repeated=power===v.rite?.power;
     const tales=[];
-    let line='', replies=[], fierce;
-    v.ignored = 0;
+    let line='',replies=[];
+    v.ignored=0;
     other.ignored++;
-    if(!divine){
-      const outcome = saga.act(s,i,power);
-      replies=outcome.replies;
-      line=outcome.line;
-      fierce=outcome.hostile;
+    v.people=Math.max(2,v.people+e.people);
+    v.food+=e.food;
+    v.love+=e.love+Number(repeated&&e.love>0);
+    v.fear+=e.fear+Number(repeated&&e.fear>0);
+    v.faith+=e.faith+Number(repeated)+(e.extraFaith??0);
+    other.fear+=e.otherFear;
+    other.faith+=e.otherFaith;
+    if(!card.divine){
+      ({replies,line}=saga.act(s,i,power,e));
     }else{
-      fierce = ['smite','flame','hex','plague','cult'].includes(power);
-      if (founded) {
-        const [name, custom] = rites[power][saved ? 0 : 1] || rites[power][0];
-        v.rite = {power, name, custom};
+      if(founded){
+        const [name,custom]=rites[power][saved?0:1] || rites[power][0];
+        v.rite={power,name,custom};
       }
-      if (saved) {
-        v.people += 2;
-        v.love += 3;
-        replies[i] = rescue || thanks;
-      } else if (fierce) {
-        v.fear += power==='cult'?4:3;
-        if(power!=='plague'&&power!=='cult')v.people = Math.max(2,v.people-(power==='hex'?1:2));
-        replies[i] = power==='hex' ? 'Why is my sheep eating flies?' :
-          power === 'smite' ? 'We’ll kneel! Please spare the flock!' : 'Our roof! Quick, to the boats!';
-      } else {
-        v.love++;
-        replies[i] = power === 'bloom' ? 'Lovely flowers. Wrong prayer, though.' : 'A bath! Was that a hint?';
-      }
-      if (repeated) {
-        if (saved || !fierce) v.love++;
-        else v.fear++;
-      }
-      v.faith += (saved || fierce ? 4 : 2) + Number(repeated);
-      if (fierce) {
-        other.fear++;
-        other.faith++;
-        replies[1-i] = power==='hex' ? 'Our sheep are hiding in the woods.' :
-          power === 'smite' ? 'That thunder was a warning to us.' : 'We saw the flames. We’ll behave.';
-      } else {
-        replies[1-i] = power === 'rain' ? 'The clouds passed right over us.' : 'They got flowers. We got pollen.';
-      }
+      if(saved)replies[i]=rescue||thanks;
+      else if(e.fear)replies[i]=power==='hex'?'Why is my sheep eating flies?':
+        power==='smite'?'We’ll kneel! Please spare the flock!':'Our roof! Quick, to the boats!';
+      else replies[i]=power==='bloom'?'Lovely flowers. Wrong prayer, though.':'A bath! Was that a hint?';
+      if(e.otherFear)replies[1-i]=power==='hex'?'Our sheep are hiding in the woods.':
+        power==='smite'?'That thunder was a warning to us.':'We saw the flames. We’ll behave.';
+      else replies[1-i]=power==='rain'?'The clouds passed right over us.':'They got flowers. We got pollen.';
     }
-    worship.answer(v,s.year,power,saved,replies,i,tales);
+    worship.answer(v,s.year,power,e,replies,i,tales);
     saga.crossing(s,tales);
     // Refugees leave for the other shore after two unanswered years, if they can cross safely.
     const moved = other.ignored >= 2 && other.people>=4 && saga.open(s) && s.pact!=='war';
@@ -152,14 +150,13 @@ const Isles = (() => {
       replies[1-i] = 'Two of us sailed away to find you.';
     }
     for(const land of s.villages)worship.tend(land,tales);
-    const upgrades = s.villages.map((tribe,n) => harvest(tribe,n,s.year,n===i && saved,
-      n===i && fierce && !saved ? power : ''));
-    saga.resolve(s,i,power,tales);
+    const upgrades=s.villages.map((tribe,n)=>harvest(tribe,n,s.year,n===i?e:null,n===i&&e.fear>0));
+    saga.resolve(s,i,card,tales);
     s.villages.forEach((land,n)=>{
       if(land.site && (land.fear>land.love)!==(before[n].fear>before[n].love)){
         tales.push(land.name+' rededicated its shrines. '+worship.path(land)[land.site-1].name+' now stands.');
       }
-      worship.build(land,n===i&&power==='sanctify',tales);
+      worship.build(land,n===i?(e.work??0):0,tales);
     });
     const changes = s.villages.map((v, n) => ({
       people: v.people - before[n].people, love: v.love - before[n].love, fear: v.fear - before[n].fear,
