@@ -1,5 +1,7 @@
 # Isles of Awe
 
+**[Play in your browser](https://isles-of-awe.newwayalberta.chatgpt.site)** · [Public field guide](https://isles-of-awe.newwayalberta.chatgpt.site/guide) · [Full-size screenshot](https://isles-of-awe.newwayalberta.chatgpt.site/preview.png)
+
 **Two continents. One miracle a year.** Honeybank's wheat is dying. In Pinewatch, a wolf circles the sheep and three villagers have a fever. You can save the wheat, heal the sick or answer the wolf with lightning. The people across the water will remember what you chose.
 
 Isles of Awe is a playable, original 3D god game with anime illustrations and a mischievous streak. Your first miracle can start a religion. Your first curse might convince a congregation to build you a dark temple. You can keep ruling as long as you like.
@@ -42,6 +44,8 @@ The current game already lets you shape how each shore worships. A church heals 
 [Portrait view](docs/screenshots/portrait.png) · [More proposed rituals](docs/ISLES-IDEAS.md)
 
 ## Build and test
+
+Run `python3 tools/stage_demo.py` to stage the public web files in `dist/public-demo/dist`. Staging does not deploy changes.
 
 Run `python3 tools/package_isles.py` to produce one portable `dist/Isles of Awe.html`. The packager checks the [asset hashes and notices](assets/credits.csv). Three.js, Barlow and both original illustration sheets are bundled. The terrain, architecture, creatures and effects are built in code.
 

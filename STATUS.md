@@ -4,6 +4,14 @@
 
 This is a self-contained, playable prototype. The first code revision is `44db352`. Gameplay and rendering live in `src/isles`, browser and simulation checks in `tests`, story proposals and visual targets in `docs`. Generate a portable game with `python3 tools/package_isles.py`. Only four assets are imported. Their hashes, sources and notices are in [credits](assets/credits.csv).
 
+## Public demo
+
+[Play online](https://isles-of-awe.newwayalberta.chatgpt.site) · [Field guide](https://isles-of-awe.newwayalberta.chatgpt.site/guide) · [Screenshot](https://isles-of-awe.newwayalberta.chatgpt.site/preview.png)
+
+The repository remains private. Sites published a separate static build at hosting revision `aeef176` with the same gameplay as `44db352`. All 19 public files responded successfully without login. The hosted browser loaded both continents, the guide and the Rain control. The artwork, style sheet and JavaScript matched the staged files. The site serves the guide at `/guide`.
+
+The hosting project is `appgprj_6b2f4fdc5cd08191a230eecbb2d62d14`. Stage the demo with `python3 tools/stage_demo.py`. Publish from the dedicated Sites checkout. Do not deploy the repository root. GitHub pushes and Sites publication are separate operations.
+
 ## Confirmed direction
 
 One divine act each year affects both shores. Twenty powers cover miracles, wrath, chaos and legends. Each shore tracks population, food, fear, love, faith, illness, converts and construction. Both traditions have three visible sites. A change in worship preserves construction. The next milestone explores how a first miracle passes from one family to another across the strait.
