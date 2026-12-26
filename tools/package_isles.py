@@ -23,15 +23,25 @@ def build():
                         (ROOT / record['notice_path']).read_text()])
         return data
 
-    page = (SOURCE / 'index.html').read_text()
+    page = (ROOT / 'index.html').read_text()
+    # The standalone file has no companion guide or preview.
+    start = page.index('<noscript>')
+    end = page.index('</noscript>') + len('</noscript>')
+    page = page[:start] + '<noscript>This game needs JavaScript and WebGL.</noscript>' + page[end:]
+    page = '\n'.join(line for line in page.splitlines()
+                     if 'href="guide.html"' not in line and 'preview.png' not in line)
     font = 'assets/fonts/barlow-latin-700-normal.woff2'
     encoded = base64.b64encode(asset(font)).decode()
     css = (SOURCE / 'sky.css').read_text().replace('../../' + font, 'data:font/woff2;base64,' + encoded)
     for art in ['assets/isles/legends.png', 'assets/isles/miracles.png']:
         css = css.replace('../../' + art, 'data:image/png;base64,' + base64.b64encode(asset(art)).decode())
-    page = page.replace('<link rel="stylesheet" href="sky.css">', '<style>\n' + css + '\n</style>')
-    for name in ['../../assets/vendor/three.min.js', 'powers.js', 'saga.js', 'worship.js', 'story.js', 'creatures.js', 'sacred.js', 'tides.js', 'world.js', 'game.js']:
-        js = asset(name[6:]).decode() if name.startswith('../../') else (SOURCE / name).read_text()
+    page = page.replace('<link rel="stylesheet" href="src/isles/sky.css">', '<style>\n' + css + '\n</style>')
+    for name in ['assets/vendor/three.min.js', 'powers.js', 'saga.js', 'worship.js', 'story.js', 'creatures.js', 'sacred.js', 'tides.js', 'world.js', 'game.js']:
+        if name.startswith('assets/'):
+            js = asset(name).decode()
+        else:
+            name = 'src/isles/' + name
+            js = (ROOT / name).read_text()
         if '</script' in js.lower():
             raise ValueError(f'Cannot inline {name}')
         page = page.replace(f'<script src="{name}"></script>', '<script>\n' + js + '\n</script>')

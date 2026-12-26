@@ -4,7 +4,7 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const entry = pathToFileURL(process.argv[2] || path.resolve(__dirname, '../src/isles/index.html')).href;
+const entry = pathToFileURL(process.argv[2] || path.resolve(__dirname, '../index.html')).href;
 async function check(browser, width, height, touch) {
   const p = await browser.newPage({offline:true, viewport:{width,height},hasTouch:touch});
   const failures = [];

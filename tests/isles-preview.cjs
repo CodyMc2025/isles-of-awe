@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 
 (async()=>{
-  const entry=pathToFileURL(process.argv[2]||path.resolve(__dirname,'../src/isles/index.html')).href;
+  const entry=pathToFileURL(process.argv[2]||path.resolve(__dirname,'../index.html')).href;
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']});
   try{
     const page=await browser.newPage({offline:true,viewport:{width:1440,height:850}});

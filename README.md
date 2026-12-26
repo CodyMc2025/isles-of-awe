@@ -1,19 +1,19 @@
 # Isles of Awe
 
-**[Play in your browser](https://isles-of-awe.newwayalberta.chatgpt.site)** · [Public field guide](https://isles-of-awe.newwayalberta.chatgpt.site/guide) · [Full-size screenshot](https://isles-of-awe.newwayalberta.chatgpt.site/preview.png)
+**[Play in your browser](https://codymc2025.github.io/isles-of-awe/)** · [Public field guide](https://codymc2025.github.io/isles-of-awe/guide.html) · [Full-size screenshot](https://codymc2025.github.io/isles-of-awe/preview.png)
 
 **Two continents. One miracle a year.** Honeybank's wheat is dying. In Pinewatch, a wolf circles the sheep and three villagers have a fever. You can save the wheat, heal the sick or answer the wolf with lightning. The people across the water will remember what you chose.
 
 Isles of Awe is a playable, original 3D god game with anime illustrations and a mischievous streak. Your first miracle can start a religion. Your first curse might convince a congregation to build you a dark temple. You can keep ruling as long as you like.
 
-![A jade temple, bell tower, horned hall and dark temple across the strait](docs/screenshots/two-shores.png)
+![A jade temple, bell tower, horned hall and dark temple across the strait](preview.png)
 
 [Story treatment](docs/ISLES-STORY.md) · [Feature and graphics roadmap](docs/ISLES-ROADMAP.md) · [Player guide](docs/ISLES-PLAY.md) · [Test results](STATUS.md)
 
 ## Play offline
 
 1. Choose **Code → Download ZIP** and extract the whole folder.
-2. Open [src/isles/index.html](src/isles/index.html) in a WebGL browser. Keep the assets and source folders together.
+2. Open [index.html](index.html) in a WebGL browser. Keep the assets and source folders together.
 3. Select **Rain** and tap Honeybank. Choose **Next year**, then cast **Heal** on Pinewatch. Tap the year to see what both tribes are building.
 
 Everything runs locally. The browser saves your choices on this device when storage is available. No server, account or installation is needed to play an extracted copy.
@@ -45,14 +45,22 @@ The current game already lets you shape how each shore worships. A church heals 
 
 ## Build and test
 
+GitHub Pages serves the root of `main` with `.nojekyll`. Open `index.html` to play, or `guide.html` to read the field guide. Keep local file paths relative so the game also works under `/isles-of-awe/`.
+
+The [power catalog](src/isles/powers.js) supplies the 20 cards, the in-game book and the simulation. Each costs one annual prayer. Press **H** and expand a group to see its targets and combinations. A power’s ID is part of saved games, and its position within the group sets its number key.
+
 Run `python3 tools/stage_demo.py` to stage the public web files in `dist/public-demo/dist`. Staging does not deploy changes.
 
 Run `python3 tools/package_isles.py` to produce one portable `dist/Isles of Awe.html`. The packager checks the [asset hashes and notices](assets/credits.csv). Three.js, Barlow and both original illustration sheets are bundled. The terrain, architecture, creatures and effects are built in code.
 
 ```sh
+node tests/isles-powers.cjs
 node tests/isles-story.cjs
 node tests/isles-saga.cjs
 node tests/isles-worship.cjs
+python3 tests/isles-pages.py
 ```
+
+To verify a deployment, run `python3 tests/isles-pages.py https://codymc2025.github.io/isles-of-awe/`. It compares the published game and guide, images, font, scripts and stylesheet with the local checkout.
 
 For browser tests, install Playwright locally with `npm install --no-save playwright` and `npx playwright install chromium`. Run `node tests/isles-browser.cjs` for the source or `node tests/isles-browser.cjs "dist/Isles of Awe.html"` for the portable build. These checks run offline with keyboard, mouse and emulated touch.
