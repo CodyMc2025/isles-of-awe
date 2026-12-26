@@ -77,3 +77,9 @@ for (const route of ['bless', 'curse', 'silent']) {
   else assert.ok(world.villages.every(v=>game.settlement(v)===(route==='curse'?'Iron Citadel':'Temple City')));
 }
 console.log('Frog curse, grain, fishing, flock, food costs, faith and both city types passed.');
+
+// Keep the existing title thresholds stable while power effects move into data.
+for(const [love,fear,name] of [
+  [0,0,'The Silent Sky'],[1,1,'The Trickster'],[3,4,'The Trickster'],[9,8,'The Trickster'],
+  [8,6,'The Kindly One'],[9,7,'The Hearthkeeper'],[6,8,'The Storm Above'],[7,9,'The Dread Sovereign'],
+])assert.equal(game.title({love,fear}),name);

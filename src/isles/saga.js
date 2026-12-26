@@ -3,6 +3,7 @@
 const Saga = (() => {
   const book = typeof module!=='undefined' ? require('./powers.js') : PowerBook;
   const rules=book.byId;
+  const ongoing=Object.fromEntries(book.powers.filter(p=>p.ongoing).map(p=>[p.id,p.ongoing]));
   function begin() {
     return {pact:'neutral', aggressor:0, fleet:false, bridge:false, kraken:0, roused:false,
       battles:0, crossings:0};
@@ -28,8 +29,11 @@ const Saga = (() => {
     (v.zombies&&card.rescue==='zombies')?'The dead can rest again.':'';
   const open = s=>s.bridge || (s.fleet&&!s.kraken);
   const alive = v=>!!v.hero && !v.hero.fallen;
-  const strength = v=>(v.site>=3&&v.fear>v.love?4:0)+Math.ceil(v.people/6)+v.orcs*2+v.vampires+
-    (alive(v)?v.hero.level+(v.hero.relic?2:0):0)+(v.dragon==='bonded'?5:0);
+  const heroStrength = v=>alive(v)
+    ? v.hero.level+(v.hero.relic?ongoing.hero.relicStrength:0)+(v.dragon==='bonded'?ongoing.dragon.strength:0)
+    : 0;
+  const strength = v=>(v.site>=3&&v.fear>v.love?4:0)+Math.ceil(v.people/6)+
+    v.orcs*ongoing.orc.strength+v.vampires*ongoing.vampire.strength+heroStrength(v);
   function lose(v,n) { v.people=Math.max(2,v.people-n); }
   function fall(v,year,msg,tales) {
     const h=v.hero;
@@ -118,8 +122,8 @@ const Saga = (() => {
       s.fleet=true;
       tales.push('The first sailing ships launched.');
     }
-    if(!s.bridge && s.pact==='union'&&s.fleet&&s.villages.every(v=>v.age>=1) &&
-        (s.villages.every(v=>v.age>=2)||s.villages.some(v=>v.orcs))){
+    const bridgeAge=s.villages.some(v=>v.orcs)?ongoing.orc.bridgeAge:ongoing.union.bridgeAge;
+    if(!s.bridge && s.pact==='union' && s.fleet && s.villages.every(v=>v.age>=bridgeAge)){
       s.bridge=true;
       tales.push('The Skybridge is complete. Even a kraken cannot stop trade.');
     }
@@ -131,8 +135,9 @@ const Saga = (() => {
   function resolve(s,i,card,tales){
     const lands=s.villages;
     crossing(s,tales);
-    if(s.year===4&&!s.roused){
-      s.kraken=3;s.roused=true;tales.push('A kraken rose beneath the ships!');
+    const {prophet,vampire,dragon,zombie,hero,kraken,war,union}=ongoing;
+    if(s.year===kraken.wakesIn&&!s.roused){
+      s.kraken=rules.kraken.effects.kraken;s.roused=true;tales.push('A kraken rose beneath the ships!');
     }
     if(s.kraken&&card.rescue==='kraken'){
       s.kraken=0;tales.push('Lightning drove the kraken into the depths.');
@@ -140,22 +145,23 @@ const Saga = (() => {
     for(const [n,v] of lands.entries()){
       const h=v.hero;
       if(v.prophet){
-        v.faith+=v.prophet;
-        if(s.year%3===0){
-          v.people++;v.food++;
+        v.faith+=v.prophet*prophet.faithPerRank;
+        if(s.year%prophet.interval===0){
+          v.people+=prophet.people;v.food+=prophet.food;
           tales.push(v.prophetName+' led a harvest festival.');
         }
       }
-      if(v.vampires && s.year%3===0 && v.people>2){
-        lose(v,1);v.vampires++;
+      if(v.vampires && s.year%vampire.interval===0 && v.people>2){
+        const turned=Math.min(v.people-2,vampire.converts);
+        lose(v,turned);v.vampires+=turned;
         tales.push('The blood moon welcomed a new vampire in '+v.name+'.');
       }
       if(v.dragon==='wild'){
         if(alive(v)){
-          v.dragon='bonded';h.level++;
+          v.dragon='bonded';h.level+=dragon.tamingLevel;
           tales.push(h.name+' tamed the dragon.');
         }else{
-          v.food=Math.max(0,v.food-2);
+          v.food=Math.max(0,v.food+dragon.food);
           tales.push('A dragon raided '+v.name+'’s grain store.');
         }
       }
@@ -163,11 +169,11 @@ const Saga = (() => {
         if((n===i && card.rescue==='zombies')||v.dragon==='bonded'){
           v.zombies=0;tales.push('Fire purged the horde in '+v.name+'.');
         }else if(alive(v)){
-          const count=Math.min(v.zombies,h.level+1);
+          const count=Math.min(v.zombies,h.level+hero.hordeBonus);
           v.zombies-=count;h.kills+=count;h.level++;
           tales.push(h.name+' defeated '+count+' undead.');
         }else if(!(n===i&&card.id==='zombie')){
-          const bite=Math.min(2,Math.max(0,v.people-2));
+          const bite=Math.min(zombie.converts,Math.max(0,v.people-2));
           v.zombies+=bite;lose(v,bite);
           if(bite)tales.push(v.name+' lost '+bite+' villagers to the horde.');
         }
@@ -175,24 +181,25 @@ const Saga = (() => {
       if(!alive(v))continue;
       if(s.kraken){
         const cost=s.kraken;
-        const might=h.level+(v.dragon==='bonded'?5:0)+(h.relic?2:0);
+        const might=heroStrength(v);
         s.kraken=Math.max(0,cost-might);
         if(!s.kraken){
-          h.kills++;h.level+=2;tales.push(h.name+' slew the kraken!');
+          h.kills++;h.level+=hero.krakenLevels;tales.push(h.name+' slew the kraken!');
         }else{
           fall(v,s.year,'fighting the kraken',tales);
           continue;
         }
       }
-      if(h.until-s.year===3){
+      const service=h.life===1?rules.hero.effects.serviceYears:rules.rebirth.effects.serviceYears;
+      if(s.year===h.until-service+hero.questAfter){
         const [place,relic]=quest(v);
-        v.clears++;h.level++;h.relic=relic;v.food+=3;
+        v.clears++;h.level++;h.relic=relic;v.food+=hero.questFood;
         tales.push(h.name+' cleared the '+place+' with the guild and found '+relic+' (+2 power).');
       }
       if(s.year>=h.until)fall(v,s.year,'sealing a dungeon gate',tales);
     }
     if(s.kraken){
-      lands.forEach(v=>{v.food=Math.max(0,v.food-1);});
+      lands.forEach(v=>{v.food=Math.max(0,v.food+kraken.food);});
       tales.push('The kraken took a catch from both shores.');
     }
     if(!open(s)){
@@ -200,7 +207,7 @@ const Saga = (() => {
       return;
     }
     if(s.pact==='union'){
-      s.crossings++;lands.forEach(v=>{v.food+=2;v.faith++;});
+      s.crossings++;lands.forEach(v=>{v.food+=union.food;v.faith+=union.faith;});
       tales.push('Trade brought two food to each shore.');
     }
     if(s.pact==='war'){
@@ -208,11 +215,11 @@ const Saga = (() => {
         Number(strength(lands[1])>strength(lands[0]));
       const a=lands[winner],b=lands[1-winner];
       s.battles++;s.crossings++;
-      const loot=Math.min(b.food,2);
+      const loot=Math.min(b.food,war.loot);
       b.food-=loot;a.food+=loot;
-      lose(b,2);a.faith++;b.fear++;
+      lose(b,war.casualties);a.faith+=war.winnerFaith;b.fear+=war.loserFear;
       if(alive(a))a.hero.level++;
-      if(alive(b)&&strength(a)-strength(b)>=4)fall(b,s.year,'defending '+b.name,tales);
+      if(alive(b)&&strength(a)-strength(b)>=war.heroDefeatMargin)fall(b,s.year,'defending '+b.name,tales);
       tales.push(a.name+' won the battle and took '+loot+' food from '+b.name+'.');
     }
   }

@@ -82,7 +82,7 @@ assert.equal(one('war').s.pact,'war');
 assert.equal(one('union').s.pact,'union');
 const revive=one('rebirth',0,v=>{v.hero={name:'Mira',body:'Human',life:1,level:4,fallen:1,relic:'Sunfang'};});
 assert.deepEqual([revive.a.hero.life,revive.a.hero.level,revive.a.hero.relic],[2,6,'Sunfang']);
-for(const id of ['rebirth','no-such-power','__proto__','constructor']){
+for(const id of ['rebirth','no-such-power','__proto__','constructor',null,['rain']]){
   const s=game.start();
   assert.equal(game.cast(s,0,id),false);
   assert.deepEqual(s,game.start());
@@ -96,3 +96,14 @@ for(const [n,prayer] of game.prayers.entries()){
   assert.equal(a.followers,2);
 }
 console.log('Every power, love, fear, the other shore, every prayer, invalid targets and the annual action limit passed.');
+
+// A hero changes a dragon's allegiance. Other-shore turns still tick the quest and court.
+const {s:reign,a:home,b:away}=one('hero');
+for(const [i,id] of [[0,'dragon'],[1,'vampire']]){
+  game.advance(reign);
+  assert.ok(game.cast(reign,i,id));
+}
+assert.deepEqual([home.dragon,home.love,home.fear,home.hero.relic],['bonded',4,1,'Sunfang']);
+assert.deepEqual([away.vampires,away.fear],[3,2]);
+assert.deepEqual(game.decode(game.encode(reign)),reign);
+console.log('Dragon bond, third-year quest, vampire recruitment and replay passed.');

@@ -90,7 +90,7 @@ const PowerBook = (() => {
     {
       id:'orc', name:'Orcs', group:'Chaos', art:5,
       hint:'Add three villagers and two food. Smiths strengthen armies and build bridges early.',
-      effects:{...friendly,people:3,food:2,orcs:1,kin:'Orc'}, ongoing:{strength:2},
+      effects:{...friendly,people:3,food:2,orcs:1,kin:'Orc'}, ongoing:{strength:2,bridgeAge:1},
       combinesWith:['union','rebirth'], unlocks:'A bridge between united hamlets and a possible orc rebirth.',
     },
     {
@@ -103,13 +103,14 @@ const PowerBook = (() => {
     {
       id:'kraken', name:'Kraken', group:'Chaos', art:7, target:'strait',
       hint:'Block ships and take one food from each shore each year. Smite breaks the blockade.',
-      effects:{...hostile,kraken:3}, ongoing:{food:-1},
+      effects:{...hostile,kraken:3}, ongoing:{food:-1,wakesIn:4},
       combinesWith:['smite','hero','dragon'], unlocks:'A blockade that a Skybridge can bypass.',
     },
     {
       id:'hero', name:'Bless hero', group:'Legends', art:0,
       hint:'Awaken a champion or add two levels. Heroes fight monsters and seek relics.',
       effects:{...friendly,levels:2,serviceYears:5}, requires:'noFallenHero',
+      ongoing:{questAfter:2,questFood:3,relicStrength:2,hordeBonus:1,krakenLevels:2},
       combinesWith:['dragon','rebirth'], unlocks:'A guild expedition in the third year and a chance to win a relic.',
     },
     {
@@ -127,13 +128,13 @@ const PowerBook = (() => {
     {
       id:'war', name:'War', group:'Legends', art:null, target:'attacking shore',
       hint:'Raid across an open route each year. The stronger army wins and takes up to two food.',
-      effects:{...hostile,pact:'war'}, ongoing:{loot:2,casualties:2,loserFear:1,winnerFaith:1},
+      effects:{...hostile,pact:'war'}, ongoing:{loot:2,casualties:2,loserFear:1,winnerFaith:1,heroDefeatMargin:4},
       combinesWith:['orc','vampire','dragon','kraken'], unlocks:'Annual battles while ships or a bridge can cross.',
     },
     {
       id:'union', name:'Unite', group:'Legends', art:null, target:'both shores',
       hint:'End war. Safe trade brings both shores two food and one faith each year.',
-      effects:{...friendly,pact:'union'}, ongoing:{food:2,faith:1},
+      effects:{...friendly,pact:'union'}, ongoing:{food:2,faith:1,bridgeAge:2},
       combinesWith:['orc','prophet','smite'], unlocks:'The Skybridge between two villages, or hamlets with orc smiths.',
     },
   ].map(p=>({

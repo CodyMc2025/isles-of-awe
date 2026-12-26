@@ -102,7 +102,7 @@ const Isles = (() => {
   }
 
   function cast(s, i, power) {
-    if(s.phase!=='choose'||(i!==0&&i!==1)||!Object.hasOwn(book.byId,power))return false;
+    if(s.phase!=='choose'||(i!==0&&i!==1)||typeof power!=='string'||!Object.hasOwn(book.byId,power))return false;
     const card=book.byId[power];
     const v=s.villages[i],other=s.villages[1-i];
     if(card.cost!==1||saga.blocked(v,power))return false;
