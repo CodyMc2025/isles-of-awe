@@ -1,0 +1,38 @@
+# Isles of Awe
+
+**Two continents. One miracle a year.** Honeybank's wheat is dying. In Pinewatch, a wolf circles the sheep and three villagers have a fever. You can save the wheat, heal the sick or answer the wolf with lightning. The people across the water will remember what you chose.
+
+Isles of Awe is a playable, original 3D god game with anime illustrations and a mischievous streak. Your first miracle can start a religion. Your first curse might convince a congregation to build you a dark temple. You can keep ruling as long as you like.
+
+## Play offline
+
+1. Choose **Code → Download ZIP** and extract the whole folder.
+2. Open [src/isles/index.html](src/isles/index.html) in a WebGL browser. Keep the assets and source folders together.
+3. Select **Rain** and tap Honeybank. Choose **Next year**, then cast **Heal** on Pinewatch. Tap the year to see what both tribes are building.
+
+Everything runs locally. The browser saves your choices on this device when storage is available. No server, account or installation is needed to play an extracted copy.
+
+## Try a different kind of god
+
+| Group | Powers |
+| --- | --- |
+| Miracles | Rain, Heal, Followers, Bloom, Sanctify |
+| Wrath | Smite, Flame, Hex, Plague, Cult |
+| Chaos | Vampires, Zombies, Orcs, Dragon, Kraken |
+| Legends | Bless hero, Prophet, Rebirth, War, Unite |
+
+Call pilgrims, send a dragon to a hero, let a kraken cut off a war or unite the tribes long enough to build a bridge. Every twelve years the people give you a title. Choose **Keep ruling** to find out whether it sticks.
+
+[The First Pilgrimage](https://github.com/CodyMc2025/isles-of-awe/milestone/1) tracks the next story and graphics experiments.
+
+## Build and test
+
+Run `python3 tools/package_isles.py` to produce one portable `dist/Isles of Awe.html`. The packager checks the [asset hashes and notices](assets/credits.csv). Three.js, Barlow and both original illustration sheets are bundled. The terrain, architecture, creatures and effects are built in code.
+
+```sh
+node tests/isles-story.cjs
+node tests/isles-saga.cjs
+node tests/isles-worship.cjs
+```
+
+For browser tests, install Playwright locally with `npm install --no-save playwright` and `npx playwright install chromium`. Run `node tests/isles-browser.cjs` for the source or `node tests/isles-browser.cjs "dist/Isles of Awe.html"` for the portable build. These checks run offline with keyboard, mouse and emulated touch.

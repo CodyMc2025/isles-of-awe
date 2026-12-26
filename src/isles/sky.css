@@ -1,0 +1,272 @@
+@font-face{font-family:Barlow;src:url(../../assets/fonts/barlow-latin-700-normal.woff2) format('woff2');font-weight:bold}
+:root{--sun:#ffd47b;--paper:#fff1cb;--deep:#0b2431;--edge:#dba663;--muted:#b0d4d8;--gold:linear-gradient(#ffe3a3,#ecb968);--serif:Georgia,'Times New Roman',serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--paper);font:700 17px Barlow,system-ui,sans-serif;background:#0b2e41;overscroll-behavior:none}
+button{border:0;color:inherit;background:none;cursor:pointer;font:inherit;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid #fff4a0;outline-offset:2px}
+svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#sea,main{position:absolute;inset:0;width:100%;height:100%;height:100dvh}
+#sea{background:radial-gradient(ellipse at 50% 47%,#1c94a1 0,#0e7588 47%,#09536e 71%,#0b334b 100%)}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;user-select:none;padding:env(safe-area-inset-top) 1.45vw env(safe-area-inset-bottom);background:linear-gradient(#071a2ccb,transparent 20%,transparent 76%,#031723b8);overflow:hidden}
+header,nav,h1,.time,.crest,.stats,.stats span,.rack,#spells,.actions{display:flex;align-items:center}
+header{height:clamp(68px,9vh,92px);padding:0 1.1vw;justify-content:space-between}
+h1{font:normal clamp(23px,2.35vw,41px) var(--serif);letter-spacing:-.02em;gap:.42em;margin:0;text-shadow:0 3px 5px #0a253f}
+h1 svg{color:var(--sun);stroke-width:1.8}
+.time{position:absolute;left:50%;transform:translateX(-50%);flex-direction:column;gap:9px}
+#day{color:var(--paper);text-transform:uppercase;letter-spacing:.145em;font-size:15px;white-space:nowrap}
+#track{display:flex;gap:9px}
+#track i{width:7px;height:7px;border:1px solid #76b4bb;transform:rotate(45deg)}
+#track .past{background:var(--edge);border-color:var(--edge)}
+#track .now{background:#ffdf89;box-shadow:0 0 9px #ffb451;border-color:#ffe6ab}
+nav{gap:12px}
+nav button,#close{border-radius:50%;height:43px;width:43px;background:#0e2738ba;border:1px solid #ffdea779;color:var(--paper)}
+nav button:hover,#close:hover{background:#154758}
+nav svg{width:21px;stroke-width:1.65}
+#islands{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;min-height:0;max-width:1620px;width:100%;justify-self:center}
+.isle{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;min-width:0;position:relative}
+.land{width:100%;height:100%}
+.crest{justify-self:center;flex-direction:column;gap:6px;white-space:nowrap;text-shadow:0 2px 5px #092033}
+.name{font:700 clamp(23px,2.13vw,36px) var(--serif);display:flex;align-items:center;gap:.45em}
+.name:after,.name:before{content:"";width:37px;height:6px;background:linear-gradient(90deg,#dfab4600,#ffc777);clip-path:polygon(0 42%,82% 42%,91% 0,100% 50%,91% 100%,82% 58%,0 58%)}
+.name:after{transform:rotate(180deg)}
+.stats{gap:14px;border-radius:2em;padding:4px 14px 5px;background:#062331bd;box-shadow:0 2px 2px #05203124,inset 0 0 0 1px #ffdb881f;font-size:16px}
+.stats span{gap:5px;color:white}
+.stats svg{width:17px;height:17px;color:#ffda95}
+.stats .love svg{color:#ff9887}
+.stats .fear svg{color:#cebaff}
+.stats em{font-size:.9em;color:#96f7cf;font-style:normal}
+.stats em.loss{color:#ff8993}
+.note{pointer-events:none;justify-self:center;display:block;border-radius:7px;position:relative;background:linear-gradient(170deg,#fff4d5,#f7dfb4);color:#1b3034;box-shadow:0 4px 0 #8c673e,0 8px 17px #00121e41,inset 0 0 0 1px #fff4cf;max-width:96%;font:normal clamp(17px,1.41vw,23px) var(--serif);padding:10px 18px 11px}
+.note:before{content:'';position:absolute;top:-8px;left:calc(50% - 9px);border-bottom:9px solid #fff0cf;border-left:9px solid transparent;border-right:9px solid transparent}
+.note b{display:block;font:700 12px Barlow,system-ui,sans-serif;text-transform:uppercase;color:#89572c;letter-spacing:.14em;margin-bottom:3px}
+.isle.selected .note,.isle:enabled:hover .note{background:#fff8da;box-shadow:0 0 0 2px var(--sun),0 0 22px #ffcc6c99}
+.isle.selected .name,.isle:enabled:hover .name{color:#ffe495}
+.isle:focus-visible{outline-offset:-3px;border-radius:14px}
+footer{text-align:center;padding:clamp(14px,2.6vh,34px) 0 clamp(14px,2.8vh,35px)}
+#prompt{font-size:clamp(16px,1.26vw,19px);text-shadow:0 1px 4px #05253a;color:#fff7e3;margin:0 0 13px}
+#prompt strong{color:var(--sun)}
+.rack{margin:auto;width:max-content;height:98px;justify-content:center;position:relative}
+.rack:after,.rack:before{content:'';position:absolute;top:50%;width:92px;height:13px;background:linear-gradient(90deg,#d79d5000,#f6ca74);clip-path:polygon(0 46%,71% 46%,79% 0,87% 46%,100% 46%,100% 54%,87% 54%,79% 100%,71% 54%,0 54%);right:100%}
+.rack:after{left:100%;transform:rotate(180deg)}
+#spells{gap:5px;padding:5px;background:linear-gradient(#113444,#081c2c);border-radius:18px;border:1px solid #ddad65;box-shadow:0 5px 0 #031721,0 9px 22px #041a2cb0,inset 0 0 0 3px #09212d}
+.spell{border-radius:13px;display:grid;gap:3px;justify-items:center;align-content:center;width:104px;height:85px;font-size:17px;border:1px solid #ffffff0d;background:radial-gradient(ellipse at center 30%,var(--hue),transparent 90%);position:relative}
+.spell svg{width:44px;height:44px;color:var(--ink);stroke-width:2.35;filter:drop-shadow(0 1px 5px var(--hue))}
+.spell kbd{position:absolute;left:9px;top:6px;font:700 12px Barlow,sans-serif;color:#a8bac0}
+.spell:hover,.spell[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 12px var(--hue)}
+.spell[aria-pressed=true]{background-color:#345058;transform:translateY(-5px)}
+#next,.actions button{background:var(--gold);border-radius:10px;color:var(--deep);box-shadow:0 4px #986736;padding:14px 24px;min-width:13em}
+#next:hover,.actions button:hover{filter:brightness(1.09)}
+dialog{background:#0e2e3b;color:var(--paper);border:1px solid var(--edge);box-shadow:0 18px 90px #0007;border-radius:18px;width:min(490px,92vw);max-height:90dvh;padding:24px 27px}
+dialog::backdrop{background:#051627bd}
+#close{position:absolute;top:16px;right:16px;font:26px var(--serif)}
+h2,h3{font-family:var(--serif);color:var(--sun);margin:0 0 14px}
+h2{font-size:27px;padding-right:40px}
+h3{margin-top:18px;font-size:21px}
+#story{font-size:16px;line-height:1.4;color:#d9e8e9}
+#story p{margin:10px 0}
+#story b{color:#ffdc99}
+#story .entry{padding:9px 0;border-top:1px solid #ffffff25}
+.actions{margin-top:20px;gap:8px;justify-content:space-between}
+.actions button{min-width:0;padding:12px 17px}
+#reset{background:#103b4a;color:var(--paper);border:1px solid #608694;box-shadow:none}
+@media(max-width:730px),(max-height:620px){
+ header{height:54px;padding:0 8px}h1{font-size:21px}h1 svg{width:28px}nav{gap:6px}nav button{width:37px;height:37px}
+ #day{font-size:12px}#track{gap:6px}#track i{width:5px;height:5px}.time{gap:6px}
+ .name{font-size:21px}.crest{gap:4px}.stats{font-size:14px;padding:3px 12px;gap:12px}.stats svg{width:15px;height:15px}
+ .note{font-size:16px;padding:7px 11px}.note b{font-size:11px;margin:0 0 1px}
+ footer{padding:14px 0 12px}#prompt{font-size:15px;margin-bottom:8px}
+ .rack{height:72px}#spells{gap:3px;padding:4px}.spell{height:64px;width:min(21vw,82px);font-size:15px;gap:2px}
+ .spell svg{width:34px;height:34px}.spell kbd{display:none}
+}
+@media(max-aspect-ratio: 9/10){
+ #islands{grid-template-columns:100%;grid-template-rows:1fr 1fr;gap:16px}
+ .crest{flex-direction:row;gap:10px}.name:before,.name:after{display:none}
+ .name{font-size:21px}.stats{gap:9px}
+ .note{font-size:16px}.note b{display:inline;margin-right:8px}
+ .rack:before,.rack:after{display:none}
+ h1{font-size:18px}h1 svg{height:25px;width:25px}
+ #prompt{font-size:14px}.time{left:54%}
+ @media(max-width:365px){h1 svg{display:none}.note{font-size:14px}.name{font-size:18px}.stats{font-size:13px;gap:7px;padding:3px 8px}}
+}
+@media(max-height:480px){
+ header{height:41px}
+ .crest{flex-direction:row;gap:10px}.name{font-size:18px}.name:after,.name:before{display:none}
+ .note{font-size:14px;padding:5px 10px}.note b{display:inline;margin-right:6px}
+ footer{padding:8px 0 7px}#prompt{font-size:14px;margin-bottom:4px}.rack{height:55px}
+ .spell{height:47px;width:98px;display:flex;justify-content:center;align-items:center;gap:5px}
+ .spell svg{width:30px;height:30px}
+}
+.growth{font:700 15px Barlow,sans-serif;color:#e9f4ec;word-spacing:2px}
+.growth b{color:var(--sun)}
+@media(max-aspect-ratio:9/10),(max-height:480px){
+ .crest{display:grid;gap:2px 9px}
+ .growth{grid-column:1/-1;font-size:14px}
+ .spell{width:min(17.5vw,80px)}
+ #track{gap:5px}
+}
+@media(max-width:730px){
+ .spell{width:17.5vw;max-width:82px}
+ .rack:after,.rack:before{display:none}
+ #track{gap:4px}
+}
+@media(max-width:540px) and (min-aspect-ratio:9/10){
+ .crest{display:flex;flex-direction:column;gap:2px}
+ .stats{font-size:12px;padding:3px 8px;gap:6px}
+ .name:before,.name:after{display:none}
+ .growth{font-size:12px;word-spacing:0}
+ .note{font-size:13px}
+ h1{font-size:16px}
+ h1 svg{display:none}
+}
+/* Realm portraits and powers */
+.portrait{display:inline-block;flex:none;width:62px;aspect-ratio:1;border-radius:10px;background-image:url(../../assets/isles/legends.png);background-size:302% 302%;box-shadow:0 0 0 1px #fdd99780}
+body{min-height:100dvh}
+#sea{background:radial-gradient(ellipse at 50% 53%,#2095a3 0%,#106486 46%,#153963 76%,#141834 100%)}
+main{background:linear-gradient(#10142dc4,transparent 25%,transparent 70%,#090f26d1)}
+#chart{gap:4px}
+#ties{font-size:14px;color:#b4ece8;white-space:nowrap}
+#chart[data-state=war] #ties{color:#ffac97}
+#chart[data-state=union] #ties{color:#aaf0af}
+#chart:hover #ties{color:var(--sun)}
+#islands.focused{grid-template-columns:1fr;grid-template-rows:100%}
+.crest{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;justify-items:center}
+.name{font-size:clamp(22px,1.91vw,34px)}
+.name:before,.name:after{display:none}
+.badge{position:relative;grid-row:1 / 4;grid-column:1;line-height:0}
+.badge .portrait{border-radius:50%;width:69px;border:2px solid var(--sun);box-shadow:0 0 0 3px #102039,0 4px 12px #071a31}
+.badge small{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:1px solid var(--edge);border-radius:12px;background:#181e3d;font-size:12px;line-height:1.45;padding:0 8px}
+.stats,.growth,.name{grid-column:2}
+#schools,#pages{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 auto}
+#schools button,#pages button{color:#b6d7e2;padding:5px 19px;border-radius:28px;border:1px solid transparent;font-size:16px}
+#schools button:hover,#pages button:hover{color:white;background:#182842}
+#schools button[aria-pressed=true],#pages button[aria-pressed=true]{background:#222948;border-color:#e3b663;color:var(--sun)}
+footer{display:flex;flex-direction:column;gap:10px;padding:14px 0 16px}
+#prompt{font-size:17px;margin:0}
+#schools{order:1}
+.rack{order:2;height:auto;max-width:100%}
+#spells{background:linear-gradient(#203352,#0d172d);padding:6px;box-shadow:0 5px #070d20,0 5px 24px #090e20}
+.spell{overflow:hidden;width:108px;height:94px;display:flex;flex-direction:column;align-items:center;gap:0}
+.spell .portrait{width:100%;height:auto;position:absolute;top:-8px;left:0;box-shadow:none}
+.spell span:last-child{position:absolute;inset:auto 0 0;padding:20px 0 5px;background:linear-gradient(transparent,#0e182fe0 51%,#0b192fde);color:white;text-shadow:0 1px 4px #061224}
+.spell svg{margin-bottom:20px}
+.spell kbd{top:4px;left:4px;z-index:1;padding:2px 5px;color:white;border-radius:5px;background:#05192fbc}
+.spell[aria-pressed=true],.spell:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+.spell:hover .portrait{filter:brightness(1.15)}
+#dispatch,.person{display:flex;align-items:center;gap:13px;text-align:left}
+#dispatch{max-width:min(50vw,480px);background:#101f39cc;border:1px solid #81afc887;border-radius:10px;padding:9px;margin-right:14px;color:#e4f1fb;font-size:15px}
+#dispatch:hover{border-color:var(--sun)}
+#dispatch svg{width:42px;height:42px;flex:none}
+#dispatch b{display:block;font-size:17px;color:var(--sun);margin-bottom:2px}
+.person{margin:12px 0}
+#story .entry div{color:var(--muted);margin-top:3px}
+#pages{justify-content:flex-start;margin-bottom:18px}
+#pages button{padding:6px 12px}
+.actions{position:sticky;bottom:-23px;background:#0e2e3b;padding:8px 0 18px;margin-bottom:-15px}
+@media(max-height:740px),(max-width:900px){
+ header{height:52px}footer{padding:10px 0 12px;gap:6px}
+ .name{font-size:21px}.badge .portrait{width:55px}.growth{font-size:14px}
+ .note{padding:7px 10px;font-size:16px}.note b{display:inline;margin-right:7px}
+ .spell{height:75px;width:min(18vw,88px);font-size:15px}
+ #schools button,#pages button{font-size:15px;padding:5px 14px}#prompt{font-size:15px}
+ #dispatch{font-size:14px}#next{min-width:0;padding:12px 18px}
+}
+@media(max-width:640px),(max-height:490px){
+ header{height:44px;padding:0 3px}
+ h1{font-size:17px;gap:6px}h1 svg{width:25px}
+ #chart{gap:3px;left:50%}#day{font-size:11px}#ties{font-size:12px}
+ nav{gap:3px}nav button{width:34px;height:34px}nav svg{width:17px}
+ .badge .portrait{width:47px}.badge small{font-size:10px;padding:0 4px}
+ .crest{grid-template-columns:auto auto auto;gap:2px 8px}
+ .badge{grid-row:1 / 3}
+ .name{font-size:18px}
+ .stats{grid-column:3;padding:3px 7px;gap:8px;font-size:13px}
+ .stats svg{width:14px}
+ .growth{grid-column:2/4;font-size:13px}
+ .note{font-size:15px;padding:5px 9px}
+ #spells{gap:3px;padding:4px}#spells .spell{height:clamp(53px,16vw,69px);width:min(17.7vw,80px);font-size:clamp(12px,3.6vw,14px)}
+ #prompt{font-size:14px;line-height:1.18}
+ #schools button,#pages button{font-size:14px;padding:5px 13px}
+ #dispatch{max-width:67vw;padding:5px;gap:7px;margin-right:8px;font-size:12px}
+ #dispatch b{font-size:14px}
+ #dispatch .portrait{width:44px}
+ #next{font-size:14px;padding:10px 9px}
+ #islands{gap:10px}.spell svg{height:30px;width:30px;margin-bottom:15px}
+ footer{gap:5px;padding:10px 0}
+ .actions button{font-size:15px;padding:10px}
+}
+@media(max-width:395px){
+ h1 svg{display:none}
+ .stats{font-size:12px;gap:5px}
+ .stats span{gap:3px}
+}
+@media(max-width:350px){
+ .name{font-size:16px}
+ .badge .portrait{width:36px}
+ .crest{gap:2px 5px}
+ #ties{font-size:10px}
+ h1{font-size:14px}
+ nav button{width:30px;height:30px}
+ #pages button{font-size:13px;padding:5px 8px}
+ .note{font-size:13px}
+}
+@media(max-height:490px){
+ header{height:39px}.note{font-size:14px;padding:4px 8px}
+ .crest{gap:0 7px}.badge .portrait{width:38px}
+ #schools{gap:2px}
+ #schools button{font-size:13px;padding:4px 12px}
+ #spells .spell{height:46px;width:73px;font-size:12px}
+ #spells .spell span:last-child{padding:11px 0 2px}
+ #spells .spell .portrait{top:-12px}
+ .spell svg{height:25px;width:25px;margin-bottom:12px}
+ #prompt{font-size:13px}
+ footer{gap:3px;padding:8px 0 6px}
+}
+@media(max-width:650px) and (min-aspect-ratio:9/10){
+ .crest{grid-template-columns:auto auto}
+ .badge{grid-row:1/4}.name,.stats,.growth{grid-column:2}
+ .stats{font-size:11px}
+ .growth{font-size:11px}
+ .note{font-size:12px}
+ .badge .portrait{width:36px}
+}
+@media(max-aspect-ratio:9/10){
+ .crossing:not(.focused) .isle:first-child .note,
+ .crossing:not(.focused) .isle:last-child .crest{justify-self:start;margin-left:4%;max-width:78%}
+}
+
+.portrait.divine{background-image:url(../../assets/isles/miracles.png);background-size:307% 307%}
+.worship{grid-column:2;color:#ffe4a0;font-size:15px;letter-spacing:.01em}
+.worship:before{content:'✦';margin-right:5px}
+.worship b{color:#ffd4ce;background:#7e293e;padding:0 6px;border-radius:8px}
+.badge{grid-row:1/5}
+.crest{background:linear-gradient(105deg,#0a233a70,#091d3ccc);padding:6px 18px 8px 10px;border-radius:48px 17px 17px 48px;box-shadow:inset 0 0 0 1px #bccdd628,0 9px 22px #0f1c371c}
+.isle.selected .crest{box-shadow:0 0 0 1px #f6ce71,0 0 23px #ffba5f66}
+@media(max-width:900px),(max-height:740px){
+ .worship{font-size:13px}.crest{padding:5px 12px 6px 6px}
+}
+@media(max-width:640px),(max-height:490px){
+ .worship{grid-column:2/4;font-size:12px}.badge{grid-row:1/4}
+ .crest{gap:1px 6px}
+ #schools button{padding:5px min(3vw,13px)}
+ #schools{gap:2px}
+}
+@media(max-height:490px){
+ .crest{padding:3px 9px 4px 5px}
+ .worship,.growth{font-size:11px}
+}
+@media(max-width:650px) and (min-aspect-ratio:9/10){
+ .worship{grid-column:2;font-size:10px;white-space:normal}
+ .badge{grid-row:1/5}
+}
+@media(max-width:350px){
+ #schools button{padding:4px 8px}
+ .worship{font-size:11px}
+}
+.spell[data-power=cult]{background:radial-gradient(ellipse at center 35%,#d02743,#450f3c 47%,#230e28 80%)}
+.spell[data-power=cult] svg{color:#ffd8a8;filter:drop-shadow(0 2px 7px #fc2639)}
+.isle.dark .crest{background:linear-gradient(110deg,#270f26b8,#310e2dd9);box-shadow:inset 0 0 0 1px #ff768d55,0 9px 22px #2213344a}
+.isle.dark .worship{color:#ffa6ab}
+.isle.dark .badge .portrait{border-color:#ff8a8f}
+.isle.dark.selected .crest{box-shadow:0 0 0 2px #ffb6b2,0 0 19px #fd4a7970}

@@ -1,0 +1,15 @@
+Isles of Awe — Legends
+
+The portrait sheet legends.png is original AI-generated artwork made for this game
+using OpenAI image generation on December 25, 2026 (Winnipeg).
+Generation reference: exec-80abbd90-b67b-4d33-87c1-0e1ed4603734.
+No third-party reference image or downloaded character art was used.
+The game uses the unchanged PNG, selecting portraits with CSS background positions.
+This note records provenance and does not assign a third-party open licence.
+
+Miracles
+
+The new power card sheet miracles.png is original AI-generated artwork made for
+this game using OpenAI image generation. No third-party reference was used.
+Generation reference: exec-2404fca8-0309-4ec2-884c-12532d324bc8.
+The PNG is unchanged. The game uses CSS to show one card at a time.
