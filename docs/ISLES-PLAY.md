@@ -6,6 +6,8 @@ Honeybank and Pinewatch share a sky. You get one divine act each year. Choose a 
 
 Tap the **year** to see the world, its heroes, army strengths and the state of the crossing. The **magnifier** cycles through Honeybank, Pinewatch and the full map. The **book** has the guide, event history and reset control.
 
+Follow the road from the quay to the striped canopy in the fishing village. This village grows alongside the main settlement and shares its prayer. Rain raises crops in the two outlying fields and the original farm together. Use the full map to see ships, the kraken and the Skybridge.
+
 The tribes name you after twelve years. **Keep ruling** starts another twelve with their history intact. The browser saves your decisions locally when storage is available. Changing browsers, clearing site data or moving a local HTML file may start a separate world.
 
 ## Four ways to play

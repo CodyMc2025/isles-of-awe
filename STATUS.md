@@ -12,7 +12,19 @@ The public repository serves `index.html`, `guide.html` and `preview.png` from t
 
 The [earlier Sites demo](https://isles-of-awe.newwayalberta.chatgpt.site) remains on hosting revision `aeef176` with gameplay from `44db352`. The two websites have separate browser storage. Publishing to GitHub Pages leaves the Sites demo unchanged.
 
-## Goal 1 · Twenty powers
+## Chaos update · Goal 1 · Bigger world
+
+The terrain at `80abf82` measures about 1.51 times the original land area on each shore. Both shores have a riverside fishing village, two additional crop fields, denser woodland, stepped cliffs and a waterfall. Each shore still shares one population, food supply, prayer and worship path. The strait is wider. Its bridge and boat routes follow the new beaches in portrait and landscape.
+
+Tap the magnifier to inspect Honeybank, Pinewatch and then both shores. Find the striped fish stall below each waterfall. The nearby huts change into tiled cottages when the shore reaches Village. Try Rain to see all three crop plots grow. Existing worlds use the new terrain without restarting.
+
+The 20 powers, simulation, input and save code are unchanged from `004961c`. The five Node suites passed, including new coastline, dock, bridge and frame pacing checks. Replaying 100 previous saves matched the state and decision outcomes over 4,800 turns.
+
+The renderer targets 60 frames per second, skips animation on hidden shores and simplifies forests at a distance. Sustained slow frames reduce resolution, fine scenery and wave detail. The 390 × 844 Chromium overview went from 76,297 to about 33,600 triangles per steady frame. Inspection used 42 draw calls compared with 77–78 for both shores. These counts measure rendering work. Mid-range phone frame rates still need a hardware test.
+
+Chromium passed a full chronicle, both paths of worship, a blockade, reload and reset using desktop controls (1440 × 850) and emulated touch in both orientations (390 × 844 and 844 × 390). The source and portable HTML both passed the WebGL detail test. The offline build has SHA-256 `3f860f41ce37db4c189aa724213197308559357fccdbcd7ad799dcde2bc2e8cf`.
+
+## Previous release · Twenty powers
 
 The [catalog](src/isles/powers.js) defines five powers in each of four groups. Each uses one annual prayer. It supplies targets, direct and ongoing effects, conditions, unlocks and combinations to the game and its book. Try **Legends → Bless hero** on Honeybank, advance the year and choose **Chaos → Dragon** on the same shore. The hero bonds with the dragon. Cast Dragon first in a separate game to see it raid the grain store.
 
@@ -31,4 +43,4 @@ One divine act each year affects both shores. Twenty powers cover miracles, wrat
 - The [preview script](tests/isles-preview.cjs) checks the source at both camera distances and both phone orientations. Run `node tests/isles-preview.cjs` to capture new screenshots inside `dist`. It uses an isolated profile.
 - The portable game's SHA-256 is `98509bbd58bd866ffc047bf969f9233e21f25775d5706dfcc1aac8b3b1e8283d`.
 
-**Next open question** · Is goal 1 approved so work can begin on the year-twelve titles and story recaps?
+**Next open question** · Is the bigger world approved for the next goal, free god hand actions between prayers?

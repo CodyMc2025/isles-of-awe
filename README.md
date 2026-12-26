@@ -18,6 +18,10 @@ Isles of Awe is a playable, original 3D god game with anime illustrations and a 
 
 Everything runs locally. The browser saves your choices on this device when storage is available. No server, account or installation is needed to play an extracted copy.
 
+## Explore both shores
+
+Use the magnifier to visit Honeybank and Pinewatch. Look for the footbridges below the waterfalls, the farm plots along the harbour road and a second village around a striped fish stall on each shore. When the shore reaches Village, the fishing families replace their thatch with tiled roofs. Each shore keeps one prayer and one shared history.
+
 ## Try a different kind of god
 
 | Group | Powers |
@@ -58,9 +62,12 @@ node tests/isles-powers.cjs
 node tests/isles-story.cjs
 node tests/isles-saga.cjs
 node tests/isles-worship.cjs
+node tests/isles-world.cjs
 python3 tests/isles-pages.py
 ```
 
 To verify a deployment, run `python3 tests/isles-pages.py https://codymc2025.github.io/isles-of-awe/`. It compares the published game and guide, images, font, scripts and stylesheet with the local checkout.
 
 For browser tests, install Playwright locally with `npm install --no-save playwright` and `npx playwright install chromium`. Run `node tests/isles-browser.cjs` for the source or `node tests/isles-browser.cjs "dist/Isles of Awe.html"` for the portable build. These checks run offline with keyboard, mouse and emulated touch.
+
+Run `node tests/isles-detail.cjs` to compare WebGL triangle and draw counts in a phone-sized overview and close-up. Measuring 60 fps requires a physical device.
