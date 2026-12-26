@@ -4,6 +4,10 @@
 
 Isles of Awe is a playable, original 3D god game with anime illustrations and a mischievous streak. Your first miracle can start a religion. Your first curse might convince a congregation to build you a dark temple. You can keep ruling as long as you like.
 
+![A jade temple, bell tower, horned hall and dark temple across the strait](docs/screenshots/two-shores.png)
+
+[Story treatment](docs/ISLES-STORY.md) · [Feature and graphics roadmap](docs/ISLES-ROADMAP.md) · [Player guide](docs/ISLES-PLAY.md) · [Test results](STATUS.md)
+
 ## Play offline
 
 1. Choose **Code → Download ZIP** and extract the whole folder.
@@ -24,6 +28,18 @@ Everything runs locally. The browser saves your choices on this device when stor
 Call pilgrims, send a dragon to a hero, let a kraken cut off a war or unite the tribes long enough to build a bridge. Every twelve years the people give you a title. Choose **Keep ruling** to find out whether it sticks.
 
 [The First Pilgrimage](https://github.com/CodyMc2025/isles-of-awe/milestone/1) tracks the next story and graphics experiments.
+
+## A sky with two names
+
+In the proposed story, a farmer’s granddaughter keeps a wet sock in a glass box. The family believes it caught the first drop of holy rain. Across the strait, a shepherd’s descendants say the very same rain was the sea crying for their lost sheep.
+
+The current game already lets you shape how each shore worships. A church heals the sick. A cult hall gains converts. A temple feeds the village. Its dark counterpart strengthens the army. Bring love back and the congregation can rededicate its buildings without losing the work.
+
+| Rain over the wheat | Pinewatch under the eclipse |
+| --- | --- |
+| ![Nell thanks the sky for rain](docs/screenshots/rain.png) | ![The cult hall and dark temple in inspection view](docs/screenshots/dark-temple.png) |
+
+[Portrait view](docs/screenshots/portrait.png) · [More proposed rituals](docs/ISLES-IDEAS.md)
 
 ## Build and test
 
