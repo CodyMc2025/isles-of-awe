@@ -187,9 +187,10 @@ function createLegends({T,Batch,clay,paint,gem,scene,turn}){
     boat.visible=!hidden&&s.fleet&&!s.kraken;
     if(hidden)return;
     span.position.lerpVectors(a,b,.5);
-    const length=vertical?Math.abs(a.z-b.z)-5.7:Math.abs(a.x-b.x)-12.5;
-    span.position.z+=vertical?0:.34;
-    span.position.x+=vertical?6.44:0;
+    const [left,right]=Geography.shores;
+    const length=vertical ? b.z+right.bridgeZ-a.z-left.bridgeZ : b.x+right.bridgeX-a.x-left.bridgeX;
+    span.position.z+=vertical?(left.bridgeZ+right.bridgeZ)/2:.34;
+    span.position.x+=vertical?7.93:(left.bridgeX+right.bridgeX)/2;
     span.rotation.y=vertical?-Math.PI/2:0;
     bridge.visible=s.bridge;bridge.scale.x=length;
     seaBeast.position.copy(span.position);

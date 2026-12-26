@@ -36,7 +36,7 @@ def build():
     for art in ['assets/isles/legends.png', 'assets/isles/miracles.png']:
         css = css.replace('../../' + art, 'data:image/png;base64,' + base64.b64encode(asset(art)).decode())
     page = page.replace('<link rel="stylesheet" href="src/isles/sky.css">', '<style>\n' + css + '\n</style>')
-    for name in ['assets/vendor/three.min.js', 'powers.js', 'saga.js', 'worship.js', 'story.js', 'creatures.js', 'sacred.js', 'tides.js', 'world.js', 'game.js']:
+    for name in ['assets/vendor/three.min.js', 'powers.js', 'saga.js', 'worship.js', 'story.js', 'geography.js', 'creatures.js', 'sacred.js', 'tides.js', 'world.js', 'game.js']:
         if name.startswith('assets/'):
             js = asset(name).decode()
         else:

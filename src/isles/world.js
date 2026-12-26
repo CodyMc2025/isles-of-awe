@@ -9,7 +9,7 @@ function makeSea(canvas) {
   const sun = new T.DirectionalLight(0xffedc9, 2.35);
   sun.position.set(-13,24,9);
   sun.castShadow = true;
-  Object.assign(sun.shadow.camera,{left:-33,right:33,top:33,bottom:-33,near:1,far:65});
+  Object.assign(sun.shadow.camera,{left:-43,right:43,top:43,bottom:-43,near:1,far:65});
   sun.shadow.mapSize.set(1536,1536);
   sun.shadow.bias = -.0005;
   sun.shadow.normalBias = .026;
@@ -74,15 +74,11 @@ function makeSea(canvas) {
     function shadow(x,z,w){
       for(let j=0;j<2;j++)shade.tube(0x182a49,x,.592+j*.003,z,w*(1-j*.364),.001,w*(1-j*.364),10);
     }
-    const n=104, outline=Array.from({length:n},(_,k)=>{
-      const a=k/n*turn;
-      return 1+Math.sin(3*a+i*5)*.076+Math.cos(a*5+.85*i)*.059+Math.sin(a*9+i)*.044+between(-.028,.028);
-    });
+    const coast=Geography.shores[i], outline=coast.rim, n=outline.length;
     function ring(batch,r,y,next,ny,color,jitter=0){
       const pt=(k,rad,height)=>{
-        const a=k/n*turn;
-        const f=outline[k%n]*rad;
-        return [Math.cos(a)*8.79*f,height,Math.sin(a)*7.67*f];
+        const [x,z]=outline[k%n];
+        return [x*rad,height,z*rad];
       };
       for(let j=0;j<n;j++){
         const a=pt(j,r,y),b=pt(j+1,r,y),c=pt(j+1,next,ny),d=pt(j,next,ny);
@@ -95,8 +91,8 @@ function makeSea(canvas) {
     ring(sea,1.089,-.07,.87,-.06,0x69ffde,.18);
     ring(foam,1.031,-.025,.976,-.016,0xd3ffea,.18);
     for(let j=0;j<n;j+=2){
-      const a=j/n*turn,r=outline[j]*(1.041+.061*Math.sin(j*4.17)**2);
-      foam.box(0xe1fffc,8.79*Math.cos(a)*r,.014,7.67*Math.sin(a)*r,.078,.032,.13+.55*Math.sin(j*87)**2,-a);
+      const a=j/n*turn,r=1.041+.061*Math.sin(j*4.17)**2;
+      foam.box(0xe1fffc,outline[j][0]*r,.014,outline[j][1]*r,.078,.032,.13+.55*Math.sin(j*87)**2,-a);
     }
     ring(base,1.01,0,.92,.23,sand,.14);
     ring(base,.92,.23,.87,.29,0xdba65a,.12);
@@ -134,8 +130,8 @@ function makeSea(canvas) {
     peak(i?2.57:-2.65,-2.13,1.05,i?2:1.72);
     peak(i?.1:-.44,-2.95,1.05,i?1.87:1.46);
     for(let k=0;k<123;k++){
-      const idx=Math.floor(rand()*n),a=idx/n*turn,r=outline[idx]*between(.953,1.104),w=between(.13,.56);
-      const x=8.79*Math.cos(a)*r,z=7.67*Math.sin(a)*r;
+      const idx=Math.floor(rand()*n),r=between(.953,1.104),w=between(.13,.56);
+      const x=outline[idx][0]*r,z=outline[idx][1]*r;
       if(Math.abs(x)>.5||z<0)land.stone(choose([0x8c827c,0xb1a491,0x76767d]),x,.064,z,w,w*.82,w*.86);
     }
     for(let [x,z] of [[-3.55,-1.3],[-3.7,.4],[3.54,-1.1],[3.85,.28],[-2.83,2.09],[2.87,2.03],[0,-2.55],[1.86,-2.53],[-1.94,-2.5]]){
@@ -191,14 +187,14 @@ function makeSea(canvas) {
       else land.tube(i?0x248555:0x81a73c,x,.703,z,.117,.225,0,4);
     }
     // Roads to the altar, orchard and quay.
-    for(const [x,z] of [[0,6.49],[-2.68,-.72],[2.59,-.94],[4.664,3.468],[-4.714,3.391],[side*6.7,.35],[-side*5.6,.24]]){
+    for(const [x,z] of [[0,coast.pier*.86],[-2.68,-.72],[2.59,-.94],[4.664,3.468],[-4.714,3.391],[coast.bridgeX,.34],[-side*5.6,.24]]){
       const l=Math.hypot(x,z);
       land.box(0xe7bc69,x/2,.586+rand()*.006,z/2,.38,.004,l,Math.atan2(x,z));
     }
     const upgrades=new Batch(), town=new Batch(), farm=new Batch(), lodge=new Batch();
-    for(let k=0;k<10;k++){
-      upgrades.box(k%2?0xb97841:0xd98d4b,0,.36,6.21+k*.234,.974,.105,.216);
-      if(k%3===0) for(const side of [-1,1])upgrades.tube(bark,side*.39,.29,6.21+k*.234,.049,.57);
+    for(let k=0;k<14;k++){
+      upgrades.box(k%2?0xb97841:0xd98d4b,0,.36,coast.pier*.81+k*.234,.974,.105,.216);
+      if(k%3===0) for(const side of [-1,1])upgrades.tube(bark,side*.39,.29,coast.pier*.81+k*.234,.049,.57);
     }
     land.tube(0xe2b460,0,.603,0,1.1,.033,1.04,16);
     for(let k=0;k<12;k++){
@@ -311,7 +307,7 @@ function makeSea(canvas) {
     skiff.box(bark,.412,.751,0,.028,1.13,.028,0,-.907);
     skiff.box(cream,.86,.624,0,.017,1.019,.017);
     const canoe=skiff.mesh(group,clay,false);
-    canoe.position.set(-side*5.43,.02,6.961);
+    canoe.position.set(coast.fishing[0],.02,coast.fishing[1]);
     canoe.rotation.y=-side*.32;
     const catchFish=new Batch();
     catchFish.add(gem,0x87e4f8,0,0,0,.397,.166,.125);
@@ -490,7 +486,7 @@ function makeSea(canvas) {
       canoe.position.y=.075+.046*Math.sin(2*t+i);
       canoe.rotation.z=.056*Math.cos(2*t+i);
       const wave=t*2.3+i*1.9;
-      fish.position.set(canoe.position.x+.79+.277*Math.cos(wave),.07+.637*Math.sin(wave),7.223);
+      fish.position.set(canoe.position.x+.79+.277*Math.cos(wave),.07+.637*Math.sin(wave),canoe.position.z+.26);
       fish.rotation.z=-Math.cos(wave);
       fish.visible=fish.position.y>.055;
       const dt=phase==='witness'&&event.i===i?t-start:10;
@@ -578,7 +574,8 @@ function makeSea(canvas) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const rects=[...document.querySelectorAll('.land')].map(el=>el.getBoundingClientRect());
     zoomed=rects.some(r=>!r.width);
-    const scale=Math.max(1,...rects.map(r=>Math.min(r.width/(zoomed?16.8:22.42),r.height/(zoomed?8.8:11.9))));
+    const frame=zoomed?Geography.inspect:Geography.overview;
+    const scale=Math.max(1,...rects.map(r=>Math.min(r.width/frame.width,r.height/frame.height)));
     width=w/scale;height=h/scale;
     Object.assign(camera,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});
     camera.updateProjectionMatrix();
@@ -588,7 +585,7 @@ function makeSea(canvas) {
     lands.forEach(({group},i)=>{
       const r=rects[i];
       group.visible=!!r.width;
-      group.position.set((r.left+r.width/2-w/2)/scale,0,((r.top+r.height/2-h/2)/scale+.89)/sn);
+      group.position.set((r.left+r.width/2-w/2)/scale,0,((r.top+r.height/2-h/2)/scale+.28)/sn);
     });
     const newFrame=rects.map(r=>[r.left,r.top,r.width,r.height].join(',')).join('/');
     if(newFrame!==framing)renderer.shadowMap.needsUpdate=true;
@@ -609,15 +606,19 @@ function makeSea(canvas) {
     const [a,b]=lands.map(l=>l.group.position);
     const vertical=Math.abs(a.x-b.x)<2;
     boat.position.lerpVectors(a,b,.5);
-    boat.position.x+=vertical?width*.408:Math.sin(t*.48)*.767;
+    boat.position.x+=vertical?8.72:Math.sin(t*.48)*.767;
     boat.position.z+=vertical?0:-.19+Math.cos(t*.653)*3.956;
-    if(flight){
+    if(flight&&!zoomed){
       const q=Math.min(1,(t-flight.start)/3.17);
-      const from=lands[1-flight.i].group.position,to=lands[flight.i].group.position;
-      const f=vertical?6.27/Math.abs(b.z-a.z):8.539/Math.abs(b.x-a.x);
-      boat.position.lerpVectors(from,to,f+q*(1-2*f));
-      if(vertical)boat.position.x=width*.397;
-      else boat.position.z+=2.94;
+      const travel=flight.i?q:1-q;
+      const [left,right]=Geography.shores;
+      if(vertical){
+        boat.position.x=a.x+8.72;
+        boat.position.z=T.MathUtils.lerp(a.z+left.boatZ,b.z+right.boatZ,travel);
+      }else{
+        boat.position.z=a.z+2.94;
+        boat.position.x=T.MathUtils.lerp(a.x+left.boatX,b.x+right.boatX,travel);
+      }
       if(q===1)flight=null;
     }
     boat.scale.set(1,.89,.536);

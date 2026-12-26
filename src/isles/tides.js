@@ -34,7 +34,7 @@ function createTides(T,scene){
         vec2 p=pos*vec2(1.,1.8);
         float shoal=min(length((pos-a)*vec2(1.,1.73)),length((pos-b)*vec2(1.,1.73)));
         float swell=noise(p*.43+vec2(t*.16,0.));
-        float shore=1.-smoothstep(7.,13.7,shoal+swell*1.5);
+        float shore=1.-smoothstep(8.5,16.6,shoal+swell*1.5);
         float sky=smoothstep(.05,.52,abs(pos.y/frame.y));
         vec2 lines=p*vec2(.92,2.84)+swell;
         float ripples=noise(lines+vec2(t,-t*.48));

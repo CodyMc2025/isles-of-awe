@@ -24,7 +24,7 @@ for name in ['assets/vendor/three.min.js', 'assets/fonts/barlow-latin-700-normal
     publish(name)
     publish(row['notice_path'])
 
-for name in ('powers', 'saga', 'story', 'worship', 'creatures', 'sacred', 'world', 'tides', 'game'):
+for name in ('powers', 'saga', 'story', 'worship', 'geography', 'creatures', 'sacred', 'world', 'tides', 'game'):
     publish('src/isles/' + name + '.js')
 
 for name in ('src/isles/sky.css', 'index.html', 'guide.html', 'preview.png'):
