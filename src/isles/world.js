@@ -70,7 +70,7 @@ function makeSea(canvas) {
     scene.add(group);
     const base = new Batch(), land = new Batch(), sea = new Batch(), foam = new Batch(), crops = new Batch();
     const grass = i ? 0x53b489 : 0x99c651;
-    const shade=new Batch();
+    const shade=new Batch(), foliage=new Batch(), canopy=new Batch(), close=new Batch();
     function shadow(x,z,w){
       for(let j=0;j<2;j++)shade.tube(0x182a49,x,.592+j*.003,z,w*(1-j*.364),.001,w*(1-j*.364),10);
     }
@@ -103,11 +103,18 @@ function makeSea(canvas) {
     const surf=foam.mesh(group,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}),false);
     base.mesh(group,clay,false);
     const y=.58;
+    // From the world view a faceted silhouette replaces dozens of branch faces.
+    function crown(x,z,h,col){
+      const tip=[x,y+h,z];
+      const rim=k=>[x+Math.cos(k*turn/5)*h*.33,y+h*.27,z+Math.sin(k*turn/5)*h*.33];
+      for(let k=0;k<5;k++)canopy.tri(rim(k),rim(k+1),tip,col);
+    }
     function pine(x,z,h){
       shadow(x,z,.31*h);
       const leaves=choose(i?[0x14655a,0x137360,0x338353]:[0x2e8345,0x528832,0x126d4c]);
-      land.tube(bark,x,y+h*.22,z,h*.067,h*.46,h*.04,6);
-      for(let j=0;j<3;j++) land.tube(new T.Color(leaves).multiplyScalar(.81+.28*j),
+      crown(x,z,h,leaves);
+      foliage.tube(bark,x,y+h*.22,z,h*.067,h*.46,h*.04,6);
+      for(let j=0;j<3;j++) foliage.tube(new T.Color(leaves).multiplyScalar(.81+.28*j),
         x,y+h*(.43+j*.205),z,h*(.33-j*.052),h*.5,0,7,j*.4);
     }
     function peak(x,z,w,h){
@@ -132,7 +139,7 @@ function makeSea(canvas) {
     for(let k=0;k<123;k++){
       const idx=Math.floor(rand()*n),r=between(.953,1.104),w=between(.13,.56);
       const x=outline[idx][0]*r,z=outline[idx][1]*r;
-      if(Math.abs(x)>.5||z<0)land.stone(choose([0x8c827c,0xb1a491,0x76767d]),x,.064,z,w,w*.82,w*.86);
+      if(Math.abs(x)>.5||z<0)(k%4?close:land).stone(choose([0x8c827c,0xb1a491,0x76767d]),x,.064,z,w,w*.82,w*.86);
     }
     for(let [x,z] of [[-3.55,-1.3],[-3.7,.4],[3.54,-1.1],[3.85,.28],[-2.83,2.09],[2.87,2.03],[0,-2.55],[1.86,-2.53],[-1.94,-2.5]]){
       for(let k=0;k<5;k++)pine(x+between(-.47,.47),z+between(-.42,.42),between(.65,1.81));
@@ -145,11 +152,14 @@ function makeSea(canvas) {
     }
     function sacredTree(x,z,h){
       shadow(x,z,.43*h);
-      land.tube(bark,x,.58+h*.33,z,.109,h*.688,.068,6);
+      foliage.tube(bark,x,.58+h*.33,z,.109,h*.688,.068,6);
       const palettes=i?[0x2795b0,0x62d3d6,0x96f7e7]:[0xd84978,0xff8199,0xffc1bc];
+      canopy.add(gem,bark,x,y+h*.21,z,.185,h*.63,.16);
+      canopy.add(gem,palettes[1],x,y+h*.65,z,h*.9,h*.94,h*.89);
+      canopy.add(gem,palettes[2],x-.14,y+h*.885,z,h*.64,h*.56,h*.71);
       for(let k=0;k<3;k++){
         const size=(.78-k*.095)*h;
-        land.stone(palettes[k],x+.204*Math.sin(4*k),.58+h*(.537+.142*k),z,size,size*.738,size*.88);
+        foliage.stone(palettes[k],x+.204*Math.sin(4*k),.58+h*(.537+.142*k),z,size,size*.738,size*.88);
       }
     }
     for(let [u,z] of [[-5.85,-.04],[5.87,-.707],[-6.01,2.779],[6.01,2.779],[-2.72,-3.45],
@@ -163,13 +173,81 @@ function makeSea(canvas) {
     for(const sign of [-1,1]){
       for(let j=0;j<14;j++){
         const x=sign*(4.08+.103*j),z=2.816+.285*Math.sin(j);
-        land.stone(i?0x329e75:0x649b38,x,.709,z,.267,.264,.3);
-        land.stone(j%3===0?0xffba4c:0xfff1cd,x,.846,z,.147);
+        close.stone(i?0x329e75:0x649b38,x,.709,z,.267,.264,.3);
+        close.stone(j%3===0?0xffba4c:0xfff1cd,x,.846,z,.147);
       }
       shadow(2.6*sign,-.58,.74);
       shadow(1.08*sign,-1.43,.698);
     }
-    shade.mesh(group,new T.MeshBasicMaterial({vertexColors:true,opacity:.107,transparent:true,depthWrite:false}),false);
+    // The outer ridge drops in basalt steps to a spring and a river mouth.
+    const stone=i?[0x375575,0x597695,0x8c9eb5]:[0x865149,0xbb7560,0xe5af74];
+    for(let j=0;j<11;j++){
+      const x=side*(-8.31+j*.55),z=-3.51-.46*Math.sin(j*.66);
+      const h=1.38+1.3*Math.sin(j*.37+.38)+.53*Math.cos(j*1.32);
+      const col=stone[j%2];
+      land.tube(col,x,h/2+.46,z,.899,h,.706,6);
+      land.tube(stone[2],x,h+.441,z,.74,.188,.723,6);
+      land.tube(i?0xabdfd8:0x9ebd48,x,h+.576,z,.739,.123,.68,6);
+      if(j%2===0)land.tube(i?0x185266:0x427339,x,h+1.05,z,.35,.91,0,6);
+    }
+    // A broad ribbon of water connects the spring to the tidal inlet.
+    const falls=new Batch();
+    const spring=-side*7.45;
+    const stream=[[spring,-3.44,1.03],[spring,-1.92,.91],[-side*7.97,-.87,1.42],
+      [-side*7.41,.39,1.02],[-side*7.85,2.15,1.46],[-side*8.62,4.81,1.23]];
+    for(let j=1;j<stream.length;j++){
+      const segment=(n,k)=>{
+        const [x,z,w]=stream[n];
+        return [x+k*w*.5,n===stream.length-1?.03:.608,z];
+      };
+      for(const [lo,hi,color] of [[-1,-.74,0xacf5ec],[-.74,.76,0x32c8cb],[.76,1,0x92f4f6]]){
+        const a=segment(j-1,lo),b=segment(j-1,hi),c=segment(j,hi),d=segment(j,lo);
+        land.tri(a,b,c,color);land.tri(a,c,d,color);
+      }
+    }
+    // A timber footpath crosses the stream below the falls.
+    for(let k=-4;k<=4;k++){
+      land.box(k%2?0xb56532:0xe09347,-side*7.53+k*.196,.79-.008*k*k,.31,.179,.096,.57,0,-.078*k);
+    }
+    for(const u of [-1,1]){
+      land.box(bark,-side*7.53,.965,.31+u*.252,1.76,.074,.078);
+      for(const j of [-1,0,1])land.box(bark,-side*7.53+j*.778,.861,.31+u*.252,.075,.426,.075);
+    }
+    for(let k=0;k<19;k++){
+      const z=-1.93+k*.32;
+      const u=k%2?-1:1, x=-side*(7.71+.311*Math.sin(z*2.3)+u*.72);
+      const size=.26+Math.sin(k*3.842)**2*.32;
+      if(Math.abs(z-.31)>.36)land.add(gem,stone[k%3],x,z>2.2?.46:.624,z,size,.63*size,size,k);
+    }
+    for(let k=0;k<15;k++){
+      const z=3.49+k*.089;
+      const u=coast.edge(0,z,-side)+side*(.211*Math.sin(k*1.92)-.08);
+      land.add(gem,k%4?0xacf9f9:0x72b6bf,u,.085,z,.42,.221,.254,k);
+    }
+    for(let j=-2;j<=2;j++){
+      const x=spring+j*.173,h=2.69-.13*Math.abs(j);
+      falls.box(j%2?0x62e2fa:0xb2ffff,x,.64+h/2,-2.755,.19,h,.16,0,0,-.107);
+      falls.stone(0xeafffc,x,.717,-2.489,.363,.306,.439);
+    }
+    const cascade=falls.mesh(group,paint,false);
+    for(const [u,z,r] of [[-6,-5.91,1.04],[-3.5,-6.55,.95],[.43,-6.33,.93],
+      [3.54,-5.38,.86],[6.37,-3.21,.89],[7.21,-1.86,.8],[7.46,1.96,.92],[-6.54,1.15,.52]]){
+      for(let k=0;k<9;k++){
+        const a=k*2.4, d=r*Math.sqrt(k/8);
+        const x=side*(u+Math.cos(a)*d), f=z+Math.sin(a)*d;
+        if((k+Math.round(u))%6===1)sacredTree(x,f,between(1.51,2.27));
+        else pine(x,f,between(.94,2.12));
+      }
+    }
+    // The riverbanks have different silhouettes in the two climates.
+    if(i){
+      for(const [x,z,h] of [[8.79,-1.12,1.89],[8.94,-.5,1.42],[8.86,1.12,1.27],[8.61,1.72,.92]])pine(x,z,h);
+    }else{
+      sacredTree(-8.73,1.33,1.64);
+      pine(-8.52,-1.87,.927);
+    }
+    const trees=foliage.mesh(group), silhouettes=canopy.mesh(group);
+    const shadeMesh=shade.mesh(group,new T.MeshBasicMaterial({vertexColors:true,opacity:.107,transparent:true,depthWrite:false}),false);
     // A violet gate in the stone is the guild's first expedition.
     for(const j of [-1,1]){
       land.stone(0x726386,side*4.925+j*.511,.967,-3.097,.79,1.81,1.386);
@@ -182,9 +260,9 @@ function makeSea(canvas) {
     for(let k=0;k<210;k++){
       const a=rand()*turn,r=between(4.44,6.113);
       const x=Math.cos(a)*r,z=Math.sin(a)*r*.911;
-      if(Math.abs(x)<.47||Math.abs(z)<.49)continue;
-      if(k%6===0)land.stone(i?0x95ffff:0xffe6ab,x,.706,z,.145);
-      else land.tube(i?0x248555:0x81a73c,x,.703,z,.117,.225,0,4);
+      if(Math.abs(x)<.47||Math.abs(z)<.49||z>3.81)continue;
+      if(k%6===0)close.stone(i?0x95ffff:0xffe6ab,x,.706,z,.145);
+      else close.tube(i?0x248555:0x81a73c,x,.703,z,.117,.225,0,4);
     }
     // Roads to the altar, orchard and quay.
     for(const [x,z] of [[0,coast.pier*.86],[-2.68,-.72],[2.59,-.94],[4.664,3.468],[-4.714,3.391],[coast.bridgeX,.34],[-side*5.6,.24]]){
@@ -193,8 +271,8 @@ function makeSea(canvas) {
     }
     const upgrades=new Batch(), town=new Batch(), farm=new Batch(), lodge=new Batch();
     for(let k=0;k<14;k++){
-      upgrades.box(k%2?0xb97841:0xd98d4b,0,.36,coast.pier*.81+k*.234,.974,.105,.216);
-      if(k%3===0) for(const side of [-1,1])upgrades.tube(bark,side*.39,.29,coast.pier*.81+k*.234,.049,.57);
+      upgrades.box(k%2?0xb97841:0xd98d4b,0,.36,coast.pier*.78+k*.224,.974,.105,.216);
+      if(k%3===0) for(const side of [-1,1])upgrades.tube(bark,side*.39,.29,coast.pier*.78+k*.224,.049,.57);
     }
     land.tube(0xe2b460,0,.603,0,1.1,.033,1.04,16);
     for(let k=0;k<12;k++){
@@ -258,6 +336,34 @@ function makeSea(canvas) {
     hut(farm,2.58,-.68,-.54);
     hut(lodge,-1.13,-1.49,.21);
     hut(lodge,1.02,-1.48,-.24);
+    // A second community shares the shore's settlers, prayers and building age.
+    // Low thatch is replaced by glazed roof tiles as the main town grows.
+    const marketX=-side*4.54,marketZ=5.53;
+    function path(x,z,u,w){
+      land.box(0xeab962,(x+u)/2,.596,(z+w)/2,.31,.008,Math.hypot(u-x,w-z),Math.atan2(u-x,w-z));
+    }
+    path(0,6.07,marketX,marketZ);
+    path(marketX,marketZ,-side*4.6,3.31);
+    path(0,4.7,side*5.66,3.81);
+    land.tube(0xeac47a,marketX,.598,marketZ,.72,.021,.72,10);
+    for(const [n,[x,z,a]] of coast.cottages.entries()){
+      lodge.tube(0xffd79d,x,.867,z,.46,.55,.44,8);
+      lodge.tube(i?0xb14f3e:0xffa426,x,1.414,z,.635,.667,.085,8,a);
+      lodge.tube(cream,x,1.718,z,.205,.14,.113,7);
+      lodge.box(dark,x+.425*Math.sin(a),.799,z+.425*Math.cos(a),.209,.42,.075,a);
+      house(town,x,z,a,n%2?.78:.87,n%2?tile:(i?0x4095a2:0xf07622));
+    }
+    // A striped fish stall, crates and two landing flags make the quay easy to spot.
+    for(const j of [-1,1]){
+      land.tube(bark,marketX+j*.4,1.059,marketZ,.039,.97,.039,5);
+      land.box(0xb27543,marketX+j*.26,.744,marketZ,.49,.313,.433);
+    }
+    for(let j=-2;j<=2;j++)land.box(j%2?cream:(i?0x1f8eab:0xe74232),
+      marketX+j*.215,1.469,marketZ,.216,.099,.685,0,0,.16);
+    for(const j of [-1,1]){
+      land.tube(bark,j*.463,1.382,coast.pier*.79,.045,1.69,.031,5);
+      land.box(i?0x197ba1:0xed5037,j*.463+.211,2.009,coast.pier*.79,.424,.34,.064);
+    }
     // A windmill on the grain island, a watch beacon over the sheep.
     const tx=i?-2.82:2.62, tz=-1.89;
     town.tube(cream,tx,y+1.055,tz,.603,2.1,.4,10);
@@ -335,6 +441,20 @@ function makeSea(canvas) {
         crops.box(choose([0xffb627,0xffda4e,0xffea70]),x+between(-.04,.04),.82,z,.2,between(.28,.55),.13);
       }
     }
+    // The two outlying plots share the central harvest's drought and rain response.
+    for(const [plot,[x,z]] of coast.fields.entries()){
+      land.box(0x97542c,x,.604,z,1.58,.049,1.36);
+      for(let row=-2;row<=2;row++){
+        const col=plot?[0x8cbe39,0xb4df55]:[0xffb32b,0xffda56];
+        crops.box(col[(row+2)%2],x+row*.303,.782,z,.231,.325,1.26);
+        for(let k=-2;k<=2;k++)crops.add(gem,plot?0xf76a22:0xfff69f,x+row*.303,.923,z+k*.248,.215,.272,.234);
+      }
+      for(const end of [-1,1]){
+        land.box(bark,x,.777,z+end*.68,1.62,.081,.071);
+        for(const j of [-1,1])land.box(bark,x+.76*j,.755,z+end*.68,.064,.41,.067);
+      }
+    }
+    const details=close.mesh(group,clay,false);
     const grain=crops.mesh(group,clay,false);
     for(const side of [-1,1]){
       for(let k=0;k<5;k++)land.box(bark,fieldX+side*.9,.808,.9+k*.37,.064,.46,.075);
@@ -343,8 +463,8 @@ function makeSea(canvas) {
     for(let k=0;k<159;k++){
       let x=between(-4,4),z=between(-3.2,3.51);
       if(Math.hypot(x,z*1.15)>3.96||Math.abs(x)<.32||Math.hypot(x,z)<1.15)continue;
-      if(k%4===0)land.stone(choose([0xfff7aa,0xff7950,0xfff2e0]),x,.704,z,.108);
-      else land.tube(choose([0x74a436,0x598f32,0x95b836]),x,.687,z,.072,.213,0,4);
+      if(k%4===0)close.stone(choose([0xfff7aa,0xff7950,0xfff2e0]),x,.704,z,.108);
+      else close.tube(choose([0x74a436,0x598f32,0x95b836]),x,.687,z,.072,.213,0,4);
     }
     const flock=new Batch(), frogs=[];
     for(let n=0;n<3;n++){
@@ -506,6 +626,9 @@ function makeSea(canvas) {
       const grown=v.rainUntil>=year||(!live&&(event?.power==='rain'||event?.power==='bloom'));
       grain.scale.y=grown?1.39:(v.prayer===0||v.prayer===9)?.72:1;
       grain.position.y=.61*(1-grain.scale.y);
+      const ripple=Math.sin(t*5.5+i);
+      cascade.scale.y=1+.029*ripple;
+      cascade.position.y=.65*(1-cascade.scale.y);
       surf.scale.setScalar(1+Math.sin(t*1.78)*.012);
       if(!i)spin.rotation.z=t*.56;else spin.rotation.y=t*1.34;
       people.forEach(({m,badge,halo,hood,angle,dist,speed},n)=>{
@@ -519,6 +642,11 @@ function makeSea(canvas) {
         m.position.set(Math.sin(a)*r,.625+Math.abs(Math.sin(t*(dt<2?9:5)*speed))*(dt<2&&happy?.38:.066),Math.cos(a)*r*.65+.346);
         if(n%4===0)m.position.set(.38*Math.sin(a),m.position.y,3.822+Math.cos(a)*2.366);
         if(n%4===1)m.position.set(i?-3.2:3.2,m.position.y,3.007+Math.sin(a)*.739);
+        if(n===7||n===11||n===15){
+          m.position.x=marketX+Math.cos(a)*.77;
+          m.position.z=marketZ+.58+Math.sin(a)*.27;
+        }
+        if(n===6||n===10)m.position.set(side*(2.6+Math.cos(a)*1.1),m.position.y,4.441+.22*Math.sin(a));
         if(ill){
           m.position.set((n%3-1)*.738+.106*Math.sin(a),.634,3.486+.519*Math.floor(n/3));
         }else if(building&&faithful&&n<6){
@@ -549,7 +677,11 @@ function makeSea(canvas) {
         });
       }
     }
-    return {group,animate,miracle};
+    function detail(high){
+      trees.visible=shadeMesh.visible=details.visible=high;
+      silhouettes.visible=!high;
+    }
+    return {group,animate,miracle,detail};
   }
   const lands=[island(0),island(1)];
   const wake = new Batch();
@@ -582,10 +714,11 @@ function makeSea(canvas) {
     const ratio=Math.min(1.65,devicePixelRatio);
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w,h,false);
-    lands.forEach(({group},i)=>{
+    lands.forEach(({group,detail},i)=>{
       const r=rects[i];
       group.visible=!!r.width;
-      group.position.set((r.left+r.width/2-w/2)/scale,0,((r.top+r.height/2-h/2)/scale+.28)/sn);
+      detail(zoomed||scale>=19);
+      group.position.set((r.left+r.width/2-w/2)/scale,0,((r.top+r.height/2-h/2)/scale-.13)/sn);
     });
     const newFrame=rects.map(r=>[r.left,r.top,r.width,r.height].join(',')).join('/');
     if(newFrame!==framing)renderer.shadowMap.needsUpdate=true;
@@ -599,7 +732,9 @@ function makeSea(canvas) {
     requestAnimationFrame(draw);
     if(document.hidden||document.querySelector('dialog[open]')||ms-last<23)return;
     t+=Math.min(.085,(ms-last)/1000);last=ms;
-    lands.forEach((l,i)=>l.animate(t,state.villages[i],state.phase,state.events.at(-1),state.year));
+    lands.forEach((l,i)=>{
+      if(l.group.visible)l.animate(t,state.villages[i],state.phase,state.events.at(-1),state.year);
+    });
     tides(t,width,height,lands,sn);
     surface.position.x=Math.sin(t*.717)*.239;
     surface.material.opacity=.43+.12*Math.cos(t*1.27);
