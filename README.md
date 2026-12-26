@@ -2,7 +2,7 @@
 
 You are a god with a hand, not a menu. Reach into a living 3D island and grab, carry or throw anything on it: trees, boulders, huts, sheep and very surprised villagers.
 
-**[Try the new early version](https://codymc2025.github.io/isles-of-awe/god-game/)** with a living village and creatures you can raise.
+**[Play Awe: The Bellseed Isles](https://codymc2025.github.io/isles-of-awe/god-game/)**, the full story game with miracles, a rival god and a creature you raise. Still in development.
 
 **[Play now](https://codymc2025.github.io/isles-of-awe/)** · or download the repository and open [hand/index.html](hand/index.html). It runs offline.
 
