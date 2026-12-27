@@ -2,9 +2,11 @@
 
 You are a god with a hand, not a menu. Reach into a living 3D island and grab, carry or throw anything on it: trees, boulders, huts, sheep and very surprised villagers.
 
-**[Play Awe: The Bellseed Isles](https://codymc2025.github.io/isles-of-awe/god-game/)**, the full story game with miracles, a rival god and a creature you raise. Still in development.
+**[Start a new story in The Bellseed Isles](https://codymc2025.github.io/isles-of-awe/)** · [Continue a saved game](https://codymc2025.github.io/isles-of-awe/god-game/)
 
-**[Play now](https://codymc2025.github.io/isles-of-awe/)** · or download the repository and open [hand/index.html](hand/index.html). It runs offline.
+A new story uses an empty slot. If all three are full, choose **Pause → Save now** to select a slot yourself.
+
+**[Play The Hand](https://codymc2025.github.io/isles-of-awe/hand/)** · or download the repository and open [hand/index.html](hand/index.html). It runs offline.
 
 | Do this | To |
 | --- | --- |
