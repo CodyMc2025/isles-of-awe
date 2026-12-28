@@ -2,9 +2,13 @@
 
 You are a god with a hand, not a menu. Reach into a living 3D island and grab, carry or throw anything on it: trees, boulders, huts, sheep and very surprised villagers.
 
-**[Start a new story in The Bellseed Isles](https://codymc2025.github.io/isles-of-awe/)** · [Continue a saved game](https://codymc2025.github.io/isles-of-awe/god-game/)
+**[Found a village in The Bellseed Isles](https://codymc2025.github.io/isles-of-awe/)** · [Continue a saved game](https://codymc2025.github.io/isles-of-awe/god-game/)
 
-A new story uses an empty slot. If all three are full, choose **Pause → Save now** to select a slot yourself.
+Start with two people. Hold a log or stone and set it near the shrine. Once the first family lands, bring food, tend the garden or shelter your people with Aura to invite the next one. Light and Dark can both protect your village.
+
+[Practise the first wolf warning](https://codymc2025.github.io/isles-of-awe/god-game/?founders&watch) · [Play the guided story](https://codymc2025.github.io/isles-of-awe/god-game/?new)
+
+A fresh start uses an empty slot. If all three are full, choose **Pause → Save now** to select a slot yourself.
 
 **[Play The Hand](https://codymc2025.github.io/isles-of-awe/hand/)** · or download the repository and open [hand/index.html](hand/index.html). It runs offline.
 
